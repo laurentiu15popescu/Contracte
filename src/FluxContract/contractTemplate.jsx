@@ -852,6 +852,27 @@ export const SECTIUNI_CONTRACT_V3 = SECTIUNI_CONTRACT_V2.map((section) => {
   };
 });
 
+const renderPenalitatiIntarziere = ({ numar, data }) => {
+  const rawCap = Number(data?.procentPlafonPenalitati);
+  const plafon = Number.isFinite(rawCap) && rawCap >= 0 ? rawCap : 15;
+  const plafonText = String(plafon).replace(".", ",");
+  return (
+    <p>
+      <strong>{numar}.</strong> În cazul întârzierii plății cu mai mult de <strong>5 zile calendaristice</strong> față de termenul convenit, Furnizorul va avea dreptul să solicite <strong>penalități de întârziere în cuantum de 0,1%</strong> din valoarea neachitată pentru fiecare zi de întârziere, fără ca valoarea totală a acestor penalități să poată depăși <strong>{plafonText}%</strong> din suma datorată.
+    </p>
+  );
+};
+
+export const SECTIUNI_CONTRACT_V4 = SECTIUNI_CONTRACT_V3.map((section) => {
+  if (section.id !== "obl-beneficiar") return section;
+  return {
+    ...section,
+    clauze: section.clauze.map((clauza) =>
+      clauza.id === "ob-intarziere" ? { ...clauza, render: renderPenalitatiIntarziere } : clauza,
+    ),
+  };
+});
+
 export const SECTIUNI_ANEXA_V3 = SECTIUNI_ANEXA_V2.map((section) => {
   if (section.id !== "anexa") return section;
   return {
@@ -862,7 +883,7 @@ export const SECTIUNI_ANEXA_V3 = SECTIUNI_ANEXA_V2.map((section) => {
   };
 });
 
-export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V3;
+export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V4;
 export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V3;
 
 export const getTemplateSections = (version) => {
@@ -879,5 +900,8 @@ export const getTemplateSections = (version) => {
       anexa: SECTIUNI_ANEXA_V2,
     };
   }
-  return { contract: SECTIUNI_CONTRACT, anexa: SECTIUNI_ANEXA };
+  if (templateVersion === 3) {
+    return { contract: SECTIUNI_CONTRACT_V3, anexa: SECTIUNI_ANEXA_V3 };
+  }
+  return { contract: SECTIUNI_CONTRACT_V4, anexa: SECTIUNI_ANEXA_V3 };
 };

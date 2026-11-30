@@ -86,6 +86,7 @@ const emptyClient = () => ({
   email: "",
   iban: "",
   banca: "",
+  procentPlafonPenalitati: "15",
 });
 const emptyEvent = () => ({
   tip: "Ședință foto",
@@ -1398,6 +1399,17 @@ function App() {
         scheduleAutoSave();
       }
     };
+    const setPreviewPenaltyCap = (value) => {
+      if (blankPreview) {
+        setBlankData((prev) => ({
+          ...prev,
+          client: { ...prev.client, procentPlafonPenalitati: value },
+        }));
+      } else {
+        setClientData((p) => ({ ...p, procentPlafonPenalitati: value }));
+        scheduleAutoSave();
+      }
+    };
     const setPreviewAnexaData = (idx, iso) => {
       const v = normalizeDate(iso);
       const apply = (an, i) =>
@@ -1577,6 +1589,7 @@ function App() {
             editMode={editMode}
             onClauzeChange={setPreviewClauze}
             onDataChange={setPreviewData}
+            onPenaltyCapChange={setPreviewPenaltyCap}
           />
         )}
         {visibleAnexe.map((a) => (

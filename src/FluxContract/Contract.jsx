@@ -7,7 +7,7 @@ const dmyToIso = (s) => {
   return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
 };
 
-const Contract = ({ clientData, anyVideo = false, editMode = false, onClauzeChange, onDataChange, templateVersion }) => {
+const Contract = ({ clientData, anyVideo = false, editMode = false, onClauzeChange, onDataChange, onPenaltyCapChange, templateVersion }) => {
   const dataCurenta =
     clientData.dataContract ||
     (() => {
@@ -118,6 +118,26 @@ const Contract = ({ clientData, anyVideo = false, editMode = false, onClauzeChan
                       return (
                         <div key={cl.id} style={editMode ? { position: "relative" } : undefined}>
                           {inner}
+                          {editMode && onPenaltyCapChange && cl.id === "ob-intarziere" && (
+                            <div
+                              className="no-print"
+                              contentEditable={false}
+                              style={{ display: "flex", alignItems: "center", gap: 6, margin: "6px 0", fontSize: 12, color: "#5f5546" }}
+                            >
+                              <label htmlFor="procent-plafon-penalitati">Plafon penalități:</label>
+                              <input
+                                id="procent-plafon-penalitati"
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.1"
+                                value={clientData.procentPlafonPenalitati ?? "15"}
+                                onChange={(event) => onPenaltyCapChange(event.target.value)}
+                                style={{ width: 68, padding: "3px 5px" }}
+                              />
+                              <span>%</span>
+                            </div>
+                          )}
                           {cl.items && (
                             <ul>
                               {cl.items.map((it, i) => (

@@ -299,6 +299,20 @@ const generateDocx = async () => {
             text: "• Pagina Noutăți folosește aceeași structură vizuală ca Dashboard-ul și celelalte taburi: hero, etichetă de secțiune și panouri standard.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "15. Plafon configurabil pentru penalități:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• În modul de editare a machetei Contractului se poate introduce manual procentul maxim pentru penalitățile de întârziere a plății; valoarea implicită este 15%, iar limita de introducere este 0%-100%.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Modificarea este inclusă în versiunea de template 4; contractele deja emise pe versiunile anterioare rămân neschimbate.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

@@ -108,3 +108,10 @@
 - Pagina prezintă istoricul scurt al modificărilor, organizat pe categorii, fără date suplimentare în Firestore.
 - Actualizările citite sunt memorate local în browser prin `localStorage`.
 - Pagina „Noutăți” folosește aceeași structură vizuală ca Dashboard-ul și celelalte taburi: hero, etichetă de secțiune și panouri standard.
+
+## [30 Noiembrie 2026] Plafon configurabil pentru penalități
+
+### 15. Punctul 4.4 din Contract
+- În modul de editare a machetei Contractului se poate introduce manual procentul maxim până la care pot ajunge penalitățile pentru întârzierea plății.
+- Valoarea implicită rămâne **15%**, cu limită de introducere între **0% și 100%**.
+- Modificarea este inclusă în versiunea de template `4`; contractele deja emise pe versiunile anterioare rămân neschimbate.
