@@ -223,6 +223,24 @@ const generateDocx = async () => {
             text: "• Defalcarea cheltuielilor este afișată înaintea valorii finale Total plată, pentru o citire mai clară a sumelor din Anexă.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "11. Versionarea template-urilor la emitere:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Contractele și anexele păstrează templateVersion la trecerea în status trimis, semnat sau finalizat.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Drafturile fără versiune folosesc template-ul curent; documentele emise folosesc versiunea salvată și nu preiau modificări ulterioare.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Documentele istorice fără câmpul nou sunt tratate ca versiunea inițială pentru compatibilitate.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

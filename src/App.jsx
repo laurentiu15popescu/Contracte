@@ -40,6 +40,7 @@ import {
   saveModel,
   getModeleByCui,
   saveContractV2,
+  setContractStatusV2,
   upsertBeneficiar,
   listBeneficiari,
 } from "./shared/db";
@@ -64,6 +65,7 @@ import Rapoarte from "./Rapoarte/Rapoarte";
 import HubPage from "./shared/HubPage";
 import ContSetari from "./Sistem/ContSetari";
 import { useDialog } from "./shared/Dialog";
+import { CURRENT_TEMPLATE_VERSION } from "./shared/templateVersion";
 
 /* ---------- empty factories (neschimbate) ---------- */
 const emptyClient = () => ({
@@ -409,6 +411,10 @@ function App() {
       setClientData({
         ...emptyClient(),
         ...strip(cd, ["updatedAt", "createdAt"]),
+        templateVersion:
+          data.templateVersion ||
+          cd.templateVersion ||
+          (["trimis", "semnat", "finalizat"].includes(data.status) ? 1 : null),
       });
       setAnexe(loadedAnexe);
       const localRec = await getContractByNumar(nr);
@@ -1554,6 +1560,7 @@ function App() {
         {showContract && (
           <Contract
             clientData={previewClient}
+            templateVersion={previewClient.templateVersion}
             anyVideo={
               !!clientData.includeVideo ||
               previewAnexe.some((a) => a?.eventData?.includeVideo)
@@ -1572,6 +1579,7 @@ function App() {
               a.idx,
             )}
             clientData={previewClient}
+            templateVersion={previewClient.templateVersion}
             eventData={{
               ...a.eventData,
               dataPredare: calcDataPredare(
@@ -1720,7 +1728,11 @@ function App() {
         await alert("Draft inexistent.", { variant: "warning" });
         return;
       }
-      setClientData({ ...emptyClient(), ...(rec.clientData || {}) });
+      setClientData({
+        ...emptyClient(),
+        ...(rec.clientData || {}),
+        templateVersion: rec.templateVersion || rec.clientData?.templateVersion || null,
+      });
       setAnexe(
         Array.isArray(rec.anexe) && rec.anexe.length
           ? rec.anexe
@@ -1763,6 +1775,15 @@ function App() {
       return;
     try {
       await markContractTrimis(currentContractId);
+      setClientData((prev) => ({
+        ...prev,
+        templateVersion: prev.templateVersion || CURRENT_TEMPLATE_VERSION,
+      }));
+      try {
+        await setContractStatusV2(clientData.numarContract, "trimis");
+      } catch (e) {
+        console.warn("Snapshot template cloud:", e);
+      }
       await refreshDrafturi();
       await alert("Contract marcat ca trimis.", { variant: "success" });
     } catch (e) {

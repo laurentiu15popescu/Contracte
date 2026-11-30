@@ -1,3 +1,5 @@
+import { CURRENT_TEMPLATE_VERSION } from "../shared/templateVersion";
+
 /* Template clauze contract și anexă.
    Format clauză:
      { id, text }                  → <p>{nr}. {text}</p>      ** = bold, <ref:id/> = referință
@@ -10,7 +12,7 @@
      fara_numerotare: true         → secțiunea nu se include în numerotare (titlul oricum apare cu prefix? — vezi shell)
 */
 
-export const SECTIUNI_CONTRACT = [
+export const SECTIUNI_CONTRACT_V1 = [
   {
     id: "parti",
     fara_titlu: true,
@@ -409,7 +411,7 @@ export function Ref({ to, idMap }) {
 }
 
 // Anexă — clauze de bază (numerotare 1..N globală în secțiunea unică)
-export const SECTIUNI_ANEXA = [
+export const SECTIUNI_ANEXA_V1 = [
   {
     id: "anexa",
     fara_titlu: true,
@@ -739,3 +741,17 @@ export const SECTIUNI_ANEXA = [
     ],
   },
 ];
+
+export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V1;
+export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V1;
+
+export const getTemplateSections = (version) => {
+  const templateVersion = Number(version) || CURRENT_TEMPLATE_VERSION;
+  if (templateVersion === 1) {
+    return {
+      contract: SECTIUNI_CONTRACT_V1,
+      anexa: SECTIUNI_ANEXA_V1,
+    };
+  }
+  return { contract: SECTIUNI_CONTRACT, anexa: SECTIUNI_ANEXA };
+};

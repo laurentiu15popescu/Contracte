@@ -1,5 +1,5 @@
 import PageMarks from "./PageMarks";
-import { SECTIUNI_ANEXA } from "./contractTemplate";
+import { getTemplateSections } from "./contractTemplate";
 import { aplicaOverrides, renderText, reactToText, ClauzaControls, AdaugaLaFinal } from "./clauzeUtils";
 
 const dmyToIso = (s) => {
@@ -16,6 +16,7 @@ const Anexa = ({
   editMode = false,
   onClauzeChange,
   onDataChange,
+  templateVersion,
 }) => {
   const dataCurenta =
     eventData?.dataEmitere ||
@@ -26,7 +27,8 @@ const Anexa = ({
   const nrContract = clientData.numarContract || "......";
 
   const custom = clientData.clauzeCustom?.anexa || {};
-  const { sectiuniFinale, idMap } = aplicaOverrides(SECTIUNI_ANEXA, custom);
+  const { anexa: anexaTemplate } = getTemplateSections(templateVersion);
+  const { sectiuniFinale, idMap } = aplicaOverrides(anexaTemplate, custom);
   const moneda = budgetData?.moneda === "EUR" ? "EUR" : "LEI";
   const valoareServicii = Number(budgetData?.valoareServicii) || 0;
   const costuriAditionale = [

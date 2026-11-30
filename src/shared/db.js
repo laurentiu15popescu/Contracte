@@ -3,6 +3,7 @@ import {
   collection, getDocs, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
   query, where, onSnapshot, writeBatch, serverTimestamp,
 } from "firebase/firestore";
+import { CURRENT_TEMPLATE_VERSION } from "./templateVersion";
 
 // FNV-1a 32-bit — hash stabil pentru deduplicare clauze
 export const hashClauze = (clauzeCustom) => {
@@ -74,6 +75,7 @@ export const saveContract = async ({ clientData, anexe, id }) => {
     total,
     clientData,
     anexe,
+    templateVersion: clientData.templateVersion || null,
     updatedAt: now,
   };
   if (id) {
@@ -93,12 +95,16 @@ export const markContractTrimis = async (id) => {
   const now = new Date().toISOString();
   const ref = doc(fdb, "drafturi", String(id));
   const snap = await getDoc(ref);
-  await updateDoc(ref, { status: "trimis", updatedAt: now });
+  await updateDoc(ref, {
+    status: "trimis",
+    templateVersion: CURRENT_TEMPLATE_VERSION,
+    updatedAt: now,
+  });
   const nr = snap.exists() ? snap.data()?.numarContract : null;
   if (nr) {
     await setDoc(
       doc(fdb, "statusContracte", String(nr)),
-      { status: "trimis", updatedAt: now },
+      { status: "trimis", templateVersion: CURRENT_TEMPLATE_VERSION, updatedAt: now },
       { merge: true }
     );
   }
@@ -143,6 +149,19 @@ export const setContractStatusByNumar = async (numarContract, status) => {
     await Promise.all(snap.docs.map((d) => updateDoc(d.ref, { status, updatedAt: now })));
   } catch {
     /* opțional */
+  }
+  try {
+    const contractRef = doc(fdb, "contracte", fsId(numarContract));
+    const contractSnap = await getDoc(contractRef);
+    if (contractSnap.exists()) {
+      const patch = { status, updatedAt: now };
+      if (["trimis", "semnat", "finalizat"].includes(status) && !contractSnap.data()?.templateVersion) {
+        patch.templateVersion = CURRENT_TEMPLATE_VERSION;
+      }
+      await updateDoc(contractRef, patch);
+    }
+  } catch {
+    /* compatibilitate cu înregistrările vechi */
   }
   return 1;
 };
@@ -320,6 +339,7 @@ export const saveContractV2 = async ({ clientData, anexe }) => {
     createdAt: prev?.createdAt || now,
     updatedAt: now,
     deleted: prev?.deleted || false,
+    templateVersion: prev?.templateVersion || clientData?.templateVersion || null,
   };
 
   const batch = writeBatch(fdb);
@@ -376,7 +396,12 @@ export const setContractStatusV2 = async (nr, status) => {
   const patch = { status, updatedAt: now };
   if (status === "trimis") patch.dataTrimisLaSemnat = now;
   if (status === "semnat") patch.dataSemnare = now;
-  await updateDoc(doc(fdb, "contracte", fsId(nr)), patch);
+  const ref = doc(fdb, "contracte", fsId(nr));
+  const snap = await getDoc(ref);
+  if (["trimis", "semnat", "finalizat"].includes(status) && !snap.data()?.templateVersion) {
+    patch.templateVersion = CURRENT_TEMPLATE_VERSION;
+  }
+  await updateDoc(ref, patch);
 };
 
 export const setAnexaIncasareV2 = async (nr, anexaIdx, payload) => {

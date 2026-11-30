@@ -1,5 +1,5 @@
 import PageMarks from "./PageMarks";
-import { SECTIUNI_CONTRACT } from "./contractTemplate";
+import { getTemplateSections } from "./contractTemplate";
 import { aplicaOverrides, renderText, reactToText, ClauzaControls, AdaugaLaFinal } from "./clauzeUtils";
 
 const dmyToIso = (s) => {
@@ -7,7 +7,7 @@ const dmyToIso = (s) => {
   return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
 };
 
-const Contract = ({ clientData, anyVideo = false, editMode = false, onClauzeChange, onDataChange }) => {
+const Contract = ({ clientData, anyVideo = false, editMode = false, onClauzeChange, onDataChange, templateVersion }) => {
   const dataCurenta =
     clientData.dataContract ||
     (() => {
@@ -17,7 +17,8 @@ const Contract = ({ clientData, anyVideo = false, editMode = false, onClauzeChan
   const nrContract = clientData.numarContract || "......";
 
   const custom = clientData.clauzeCustom?.contract || {};
-  const { sectiuniFinale, idMap } = aplicaOverrides(SECTIUNI_CONTRACT, custom);
+  const { contract: contractTemplate } = getTemplateSections(templateVersion);
+  const { sectiuniFinale, idMap } = aplicaOverrides(contractTemplate, custom);
 
   const ctxData = { ...clientData, _idMap: idMap, _dataCurenta: dataCurenta, _anyVideo: anyVideo };
 

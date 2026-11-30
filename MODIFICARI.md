@@ -83,3 +83,8 @@
 
 ### 10. Ordinea defalcării în Total Plată
 - Defalcarea cheltuielilor este afișată înaintea valorii finale **Total plată**, pentru o citire mai clară a sumelor din Anexă.
+
+### 11. Versionarea template-urilor la emitere
+- Contractele și anexele păstrează `templateVersion` la trecerea în status **trimis**, **semnat** sau **finalizat**.
+- Drafturile fără versiune folosesc template-ul curent; documentele emise folosesc versiunea salvată și nu preiau modificări ulterioare.
+- Documentele istorice fără câmpul nou sunt tratate ca versiunea inițială pentru compatibilitate.
