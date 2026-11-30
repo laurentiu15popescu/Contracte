@@ -333,6 +333,16 @@ const generateDocx = async () => {
             text: "• A fost adăugată notificarea pentru câmpul nou din formularul Contract nou; aceasta are un identificator separat și apare necitită până la deschiderea actualizării.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "18. Acces Noutăți doar din sidebar:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Cardul Noutăți aplicație a fost eliminat din Dashboard; actualizările rămân accesibile din sidebar, cu badge-ul pentru notificările necitite.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

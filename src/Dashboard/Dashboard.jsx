@@ -43,7 +43,7 @@ const greetingByHour = () => {
   return "Bună seara";
 };
 
-export default function Dashboard({ onNewContract, onOpenContract, onGoLibrary, onGoReports, onShowBlankTemplate, onOpenUpdates, unreadUpdates = 0 }) {
+export default function Dashboard({ onNewContract, onOpenContract, onGoLibrary, onGoReports, onShowBlankTemplate }) {
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
   const [evenimente, setEvenimente] = useState([]);
@@ -245,16 +245,6 @@ export default function Dashboard({ onNewContract, onOpenContract, onGoLibrary, 
         <QA color="#10B981" icon={<Icon name="users" />} label="Clienți" desc="Vezi istoricul beneficiarilor" onClick={() => onGoLibrary?.("clienti")} />
         <QA color="#F59E0B" icon={<Icon name="chart" />} label="Rapoarte" desc="Analiză venituri lunare" onClick={() => onGoReports?.()} />
       </div>
-
-      <section className="updates-teaser" onClick={onOpenUpdates} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onOpenUpdates?.(); }}>
-        <div className="updates-teaser-icon"><Icon name="refresh" /></div>
-        <div className="updates-teaser-copy">
-          <div className="updates-teaser-label">Noutăți aplicație {unreadUpdates > 0 && <span>{unreadUpdates} noi</span>}</div>
-          <div className="updates-teaser-title">Vezi ultimele actualizări ale aplicației</div>
-          <div className="updates-teaser-desc">Reguli noi pentru contracte, anexe și plăți.</div>
-        </div>
-        <div className="updates-teaser-link">Vezi noutățile →</div>
-      </section>
 
       {/* Main grid */}
       <div className="dash-grid">

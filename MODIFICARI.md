@@ -127,3 +127,9 @@
 ### 17. Actualizarea jurnalului de noutăți
 - A fost adăugată notificarea pentru câmpul nou din formularul „Contract nou”.
 - Notificarea este identificată separat și apare necitită pentru utilizatorii care nu au deschis încă această actualizare.
+
+## [30 Noiembrie 2026] Acces Noutăți doar din sidebar
+
+### 18. Simplificare Dashboard
+- Cardul „Noutăți aplicație” a fost eliminat din Dashboard.
+- Actualizările rămân accesibile din sidebar, cu badge-ul pentru notificările necitite.

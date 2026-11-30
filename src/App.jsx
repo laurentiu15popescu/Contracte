@@ -2047,8 +2047,6 @@ function App() {
             }
             onGoReports={() => setStep("rapoarte")}
             onShowBlankTemplate={handleShowBlankTemplate}
-            onOpenUpdates={() => setStep("noutati")}
-            unreadUpdates={unreadUpdates}
           />
         )}
 
