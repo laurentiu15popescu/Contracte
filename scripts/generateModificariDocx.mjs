@@ -241,6 +241,24 @@ const generateDocx = async () => {
             text: "• Documentele istorice fără câmpul nou sunt tratate ca versiunea inițială pentru compatibilitate.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "12. Reprogramarea ședinței foto:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Pentru tipul de proiect Ședință foto a fost adăugată o clauză nouă privind reprogramarea o singură dată în total, în cazul unor împrejurări obiective, neprevăzute și justificate.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Noua dată se stabilește de comun acord, în funcție de disponibilitatea ambelor părți, și se confirmă în scris, inclusiv prin e-mail sau mesaj.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Clauza este inclusă în versiunea de template 2 și nu modifică anexele emise pe versiunea 1.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

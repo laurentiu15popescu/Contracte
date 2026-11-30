@@ -88,3 +88,8 @@
 - Contractele și anexele păstrează `templateVersion` la trecerea în status **trimis**, **semnat** sau **finalizat**.
 - Drafturile fără versiune folosesc template-ul curent; documentele emise folosesc versiunea salvată și nu preiau modificări ulterioare.
 - Documentele istorice fără câmpul nou sunt tratate ca versiunea inițială pentru compatibilitate.
+
+### 12. Reprogramarea ședinței foto
+- Pentru tipul de proiect **Ședință foto** a fost adăugată o clauză nouă privind reprogramarea o singură dată în total, în cazul unor împrejurări obiective, neprevăzute și justificate.
+- Noua dată se stabilește de comun acord, în funcție de disponibilitatea ambelor părți, și se confirmă în scris, inclusiv prin e-mail sau mesaj.
+- Clauza este inclusă în versiunea de template `2` și nu modifică anexele emise pe versiunea `1`.

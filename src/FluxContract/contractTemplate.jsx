@@ -742,8 +742,38 @@ export const SECTIUNI_ANEXA_V1 = [
   },
 ];
 
-export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V1;
-export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V1;
+const CLAUZA_REPROGRAMARE_SEDINTA = {
+  id: "ax-reprogramare",
+  render: ({ numar, data }) => {
+    const isSedinta =
+      (data._event?.tip || "").toLowerCase().includes("foto") ||
+      data._event?.tip === "sedinta-foto";
+    if (!isSedinta) return null;
+
+    return (
+      <p>
+        <strong>{numar}.</strong> În cazul apariției unor împrejurări
+        obiective, neprevăzute și justificate, care împiedică desfășurarea
+        ședinței foto la data stabilită, părțile pot conveni reprogramarea
+        acesteia o singură dată în total. Noua dată se stabilește de comun
+        acord, în funcție de disponibilitatea ambelor părți, și se confirmă în
+        scris, inclusiv prin e-mail sau mesaj.
+      </p>
+    );
+  },
+};
+
+export const SECTIUNI_CONTRACT_V2 = SECTIUNI_CONTRACT_V1;
+export const SECTIUNI_ANEXA_V2 = SECTIUNI_ANEXA_V1.map((section) => {
+  if (section.id !== "anexa") return section;
+  const clauze = [...section.clauze];
+  const indexEveniment = clauze.findIndex((clauza) => clauza.id === "ax-eveniment");
+  clauze.splice(indexEveniment + 1, 0, CLAUZA_REPROGRAMARE_SEDINTA);
+  return { ...section, clauze };
+});
+
+export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V2;
+export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V2;
 
 export const getTemplateSections = (version) => {
   const templateVersion = Number(version) || CURRENT_TEMPLATE_VERSION;
