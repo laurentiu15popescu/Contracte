@@ -122,14 +122,15 @@ const Anexa = ({
                     {!sec.fara_titlu && <h3>{sec.titlu}</h3>}
                     {sec.clauzeFinale.map((cl) => {
                       const isNumbered = !cl.noNum;
-                      if (isNumbered) clauzaNum++;
-                      const numarStr = isNumbered ? String(clauzaNum) : "";
+                      if (isNumbered && !cl.fixedNum) clauzaNum++;
+                      if (isNumbered && cl.fixedNum) clauzaNum = Math.max(clauzaNum, cl.fixedNum);
+                      const numarStr = isNumbered ? String(cl.fixedNum || clauzaNum) : "";
 
                       let inner;
                       if (cl.render) {
                         inner = cl.render({ numar: numarStr, data: ctxData });
                         if (inner == null) {
-                          if (isNumbered) clauzaNum--; // nu consuma un număr
+                          if (isNumbered && !cl.fixedNum) clauzaNum--; // nu consuma un număr
                           return null;
                         }
                       } else {

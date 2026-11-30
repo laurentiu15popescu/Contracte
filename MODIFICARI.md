@@ -141,3 +141,10 @@
 - Dispozițiile specifice ale Anexei prevalează exclusiv pentru proiectul sau evenimentul la care se referă, iar celelalte dispoziții ale contractului-cadru rămân aplicabile.
 - În numerotarea curentă, această clauză este punctul `11`, iar condițiile de plată devin punctul `12`.
 - Modificarea este inclusă în versiunea de template `5`; documentele emise anterior rămân neschimbate.
+
+## [30 Noiembrie 2026] Corectarea numerotării punctului 11
+
+### 20. Numerotare stabilă în Anexă
+- Clauza privind prevalența Anexei este fixată ca punctul `11`, inclusiv atunci când cheltuielile adiționale nu sunt completate.
+- Condițiile de plată sunt afișate ca punctul `12`.
+- Corecția este inclusă în versiunea de template `6`; documentele emise anterior rămân neschimbate.

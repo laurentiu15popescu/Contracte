@@ -1,1 +1,1 @@
-export const CURRENT_TEMPLATE_VERSION = 5;
+export const CURRENT_TEMPLATE_VERSION = 6;

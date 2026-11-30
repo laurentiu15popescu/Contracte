@@ -902,8 +902,19 @@ export const SECTIUNI_ANEXA_V5 = SECTIUNI_ANEXA_V3.map((section) => {
   return { ...section, clauze };
 });
 
-export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V5;
-export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V5;
+export const SECTIUNI_ANEXA_V6 = SECTIUNI_ANEXA_V5.map((section) => {
+  if (section.id !== "anexa") return section;
+  return {
+    ...section,
+    clauze: section.clauze.map((clauza) =>
+      clauza.id === "ax-prevalenta" ? { ...clauza, fixedNum: 11 } : clauza,
+    ),
+  };
+});
+
+export const SECTIUNI_CONTRACT_V6 = SECTIUNI_CONTRACT_V5;
+export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V6;
+export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V6;
 
 export const getTemplateSections = (version) => {
   const templateVersion = Number(version) || CURRENT_TEMPLATE_VERSION;
@@ -925,5 +936,8 @@ export const getTemplateSections = (version) => {
   if (templateVersion === 4) {
     return { contract: SECTIUNI_CONTRACT_V4, anexa: SECTIUNI_ANEXA_V3 };
   }
-  return { contract: SECTIUNI_CONTRACT_V5, anexa: SECTIUNI_ANEXA_V5 };
+  if (templateVersion === 5) {
+    return { contract: SECTIUNI_CONTRACT_V5, anexa: SECTIUNI_ANEXA_V5 };
+  }
+  return { contract: SECTIUNI_CONTRACT_V6, anexa: SECTIUNI_ANEXA_V6 };
 };
