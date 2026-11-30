@@ -772,8 +772,98 @@ export const SECTIUNI_ANEXA_V2 = SECTIUNI_ANEXA_V1.map((section) => {
   return { ...section, clauze };
 });
 
-export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V2;
-export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V2;
+const renderPlataAnexaV3 = ({ numar, data }) => {
+  const b = data._budget || {};
+  const isEur = b.moneda === "EUR";
+  const moneda = isEur ? "EUR" : "LEI";
+  const zile = data._event?.zileIncasare || "10";
+  const mentiuneCurs = isEur
+    ? " (plata se va face în lei, la cursul de schimb oficial al BNR valabil în ziua emiterii facturii)"
+    : "";
+  const areAvans = b.tipPlata === "avans" || b.tipPlata === undefined || b.tipPlata === null;
+  const valServicii = Number(b.valoareServicii) || 0;
+  const procentAvans = Number(b.procentAvans) || (b.procentAvans === "0" ? 0 : 30);
+  const sumaAvans = b.sumaAvans !== undefined && b.sumaAvans !== ""
+    ? Number(b.sumaAvans)
+    : Math.round((valServicii * procentAvans) / 100);
+  const totalGeneral = valServicii +
+    (Number(b.transport) || 0) +
+    (Number(b.diurna) || 0) +
+    (Number(b.cazare) || 0) +
+    (Number(b.alteCheltuieli) || 0);
+  const sumaRest = Math.max(0, totalGeneral - sumaAvans);
+
+  if (areAvans && sumaAvans > 0) {
+    return (
+      <>
+        <p>
+          <strong>{numar}.</strong> Condițiile de plată, rezervare și anulare pentru prezentul proiect sunt stabilite prin derogare și cu prioritate față de orice alte termene generale din contractul-cadru, după cum urmează:
+        </p>
+        <ul>
+          <li>
+            <strong>a)</strong> Pentru rezervarea fermă a datei de desfășurare a proiectului/evenimentului, Beneficiarul achită un avans de <strong>{procentAvans}%</strong> calculat exclusiv din valoarea serviciilor profesionale (fără cheltuieli logistice), respectiv suma de <strong>{sumaAvans} {moneda}</strong>{mentiuneCurs}, în termen de <strong>3 zile calendaristice</strong> de la data semnării contractului și a prezentei anexe. Avansul se impută asupra prețului total al serviciilor, iar rezervarea datei în calendarul Furnizorului este confirmată și garantată numai după achitarea acestuia;
+          </li>
+          <li>
+            <strong>b)</strong> Diferența rămasă de plată din valoarea totală a serviciilor și cheltuielilor logistice, în cuantum de <strong>{sumaRest} {moneda}</strong>{mentiuneCurs}, se achită pe baza facturii fiscale emise de Furnizor după prestarea serviciilor în ziua desfășurării proiectului, în termen de <strong>{zile} zile calendaristice</strong> de la data primirii facturii, în contul indicat de Furnizor. Livrarea materialelor finale editate pe suport digital este condiționată de achitarea integrală a tuturor facturilor emise de către Furnizor;
+          </li>
+          <li>
+            <strong>c)</strong> În cazul în care Beneficiarul renunță la servicii, anulează proiectul/evenimentul sau nu respectă data reprogramată, dacă este cazul, din motive imputabile acestuia, avansul poate fi reținut de Furnizor cu titlu de clauză penală pentru rezervarea și indisponibilizarea datei în calendarul profesional;
+          </li>
+          <li>
+            <strong>d)</strong> În cazul în care Furnizorul nu poate presta serviciile din motive imputabile acestuia, Furnizorul va restitui Beneficiarului exact suma primită cu titlu de avans, fără aplicarea unui cuantum suplimentar.
+          </li>
+        </ul>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <p>
+        <strong>{numar}.</strong> Condițiile de plată și anulare pentru prezentul proiect sunt stabilite prin derogare și cu prioritate față de orice alte termene generale din contractul-cadru, după cum urmează:
+      </p>
+      <ul>
+        <li>
+          <strong>a)</strong> Nu se percepe avans la semnarea contractului. Valoarea totală a serviciilor și cheltuielilor se achită pe baza facturii fiscale emise de către Furnizor după prestarea serviciilor în ziua desfășurării proiectului, în termen de <strong>{zile} zile calendaristice</strong> de la data primirii facturii, în contul indicat de Furnizor{mentiuneCurs}. Livrarea materialelor finale editate pe suport digital este condiționată de achitarea integrală a facturii emise;
+        </li>
+        <li>
+          <strong>b)</strong> În considerarea blocării disponibilității în calendarul Furnizorului, în cazul în care Beneficiarul renunță la servicii, anulează evenimentul/proiectul ori împiedică prestarea serviciilor din motive ce nu țin de culpa Furnizorului, indiferent de momentul notificării anulării, Furnizorul este îndreptățit să factureze și să perceapă o despăgubire forfetară (clauză penală) în cuantum de <strong>25% din valoarea serviciilor profesionale contractate</strong> (respectiv <strong>{Math.round(valServicii * 0.25)} {moneda}</strong>{mentiuneCurs}).
+        </li>
+      </ul>
+    </>
+  );
+};
+
+export const SECTIUNI_CONTRACT_V3 = SECTIUNI_CONTRACT_V2.map((section) => {
+  if (section.id !== "obl-beneficiar") return section;
+  return {
+    ...section,
+    clauze: section.clauze.map((clauza) =>
+      clauza.id === "ob-anulare"
+        ? {
+            ...clauza,
+            items: [
+              "**Varianta cu avans** — Beneficiarul achită un avans pentru rezervarea datei, imputabil asupra valorii totale a serviciilor. În cazul renunțării, anulării sau nerespectării datei reprogramate din motive imputabile Beneficiarului, avansul poate fi reținut cu titlu de clauză penală, în condițiile prevăzute în anexa aplicabilă.",
+              "**Varianta fără avans** — Plata integrală se face pe baza facturii emise de Furnizor după prestarea serviciilor, în termenul prevăzut în anexă. În cazul în care Beneficiarul renunță la servicii, anulează sau împiedică desfășurarea proiectului din motive ce nu țin de culpa Furnizorului, Furnizorul este îndreptățit să perceapă clauza penală stabilită prin anexa aplicabilă.",
+            ],
+          }
+        : clauza,
+    ),
+  };
+});
+
+export const SECTIUNI_ANEXA_V3 = SECTIUNI_ANEXA_V2.map((section) => {
+  if (section.id !== "anexa") return section;
+  return {
+    ...section,
+    clauze: section.clauze.map((clauza) =>
+      clauza.id === "ax-plata" ? { ...clauza, render: renderPlataAnexaV3 } : clauza,
+    ),
+  };
+});
+
+export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V3;
+export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V3;
 
 export const getTemplateSections = (version) => {
   const templateVersion = Number(version) || CURRENT_TEMPLATE_VERSION;
@@ -781,6 +871,12 @@ export const getTemplateSections = (version) => {
     return {
       contract: SECTIUNI_CONTRACT_V1,
       anexa: SECTIUNI_ANEXA_V1,
+    };
+  }
+  if (templateVersion === 2) {
+    return {
+      contract: SECTIUNI_CONTRACT_V2,
+      anexa: SECTIUNI_ANEXA_V2,
     };
   }
   return { contract: SECTIUNI_CONTRACT, anexa: SECTIUNI_ANEXA };

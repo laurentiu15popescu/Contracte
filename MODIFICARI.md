@@ -93,3 +93,9 @@
 - Pentru tipul de proiect **Ședință foto** a fost adăugată o clauză nouă privind reprogramarea o singură dată în total, în cazul unor împrejurări obiective, neprevăzute și justificate.
 - Noua dată se stabilește de comun acord, în funcție de disponibilitatea ambelor părți, și se confirmă în scris, inclusiv prin e-mail sau mesaj.
 - Clauza este inclusă în versiunea de template `2` și nu modifică anexele emise pe versiunea `1`.
+
+### 13. Avans și răspunderea Furnizorului
+- Pentru noile contracte, suma este formulată ca **avans pentru rezervarea datei**, imputabil asupra prețului total, nu ca arvună confirmatorie.
+- În cazul renunțării, anulării sau nerespectării datei reprogramate din motive imputabile Beneficiarului, avansul poate fi reținut cu titlu de clauză penală.
+- În cazul în care Furnizorul nu poate presta serviciile din motive imputabile acestuia, se restituie exact suma primită cu titlu de avans, fără restituire dublă.
+- Clauzele sunt aplicabile în versiunea de template `3`; versiunile emise anterior rămân neschimbate.

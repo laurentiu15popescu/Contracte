@@ -259,6 +259,28 @@ const generateDocx = async () => {
             text: "• Clauza este inclusă în versiunea de template 2 și nu modifică anexele emise pe versiunea 1.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "13. Avans și răspunderea Furnizorului:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Pentru noile contracte, suma este formulată ca avans pentru rezervarea datei, imputabil asupra prețului total, nu ca arvună confirmatorie.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• În cazul renunțării, anulării sau nerespectării datei reprogramate din motive imputabile Beneficiarului, avansul poate fi reținut cu titlu de clauză penală.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• În cazul în care Furnizorul nu poate presta serviciile din motive imputabile acestuia, se restituie exact suma primită cu titlu de avans, fără restituire dublă.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Clauzele sunt aplicabile în versiunea de template 3; versiunile emise anterior rămân neschimbate.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],
