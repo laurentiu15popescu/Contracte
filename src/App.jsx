@@ -2938,6 +2938,23 @@ function App() {
                           </div>
                         );
                       })}
+                      <div className="field">
+                        <label>Plafon penalități întârziere (%)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          value={clientData.procentPlafonPenalitati ?? "15"}
+                          onChange={(e) =>
+                            setClientData((prev) => ({
+                              ...prev,
+                              procentPlafonPenalitati: e.target.value,
+                            }))
+                          }
+                          title="Procentul maxim al penalităților pentru întârzierea plății"
+                        />
+                      </div>
                     </div>
                   </div>
                 </section>

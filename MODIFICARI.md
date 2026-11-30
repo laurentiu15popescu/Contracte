@@ -115,3 +115,9 @@
 - În modul de editare a machetei Contractului se poate introduce manual procentul maxim până la care pot ajunge penalitățile pentru întârzierea plății.
 - Valoarea implicită rămâne **15%**, cu limită de introducere între **0% și 100%**.
 - Modificarea este inclusă în versiunea de template `4`; contractele deja emise pe versiunile anterioare rămân neschimbate.
+
+## [30 Noiembrie 2026] Configurare directă din Contract nou
+
+### 16. Câmp pentru plafonul penalităților
+- Câmpul **Plafon penalități întârziere (%)** este disponibil direct în formularul „Contract nou”, sub datele bancare ale Beneficiarului.
+- Valoarea introdusă este preluată automat în punctul 4.4 din macheta contractului.

@@ -313,6 +313,16 @@ const generateDocx = async () => {
             text: "• Modificarea este inclusă în versiunea de template 4; contractele deja emise pe versiunile anterioare rămân neschimbate.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "16. Configurare directă din Contract nou:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Câmpul Plafon penalități întârziere (%) este disponibil direct în formularul Contract nou, sub datele bancare ale Beneficiarului, iar valoarea introdusă este preluată automat în punctul 4.4.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],
