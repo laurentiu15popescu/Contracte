@@ -873,20 +873,16 @@ export const SECTIUNI_CONTRACT_V4 = SECTIUNI_CONTRACT_V3.map((section) => {
   };
 });
 
-export const SECTIUNI_CONTRACT_V5 = SECTIUNI_CONTRACT_V4.map((section) => {
-  if (section.id !== "finale") return section;
-  return {
-    ...section,
-    clauze: section.clauze.map((clauza) =>
-      clauza.id === "fin-prevalenta"
-        ? {
-            ...clauza,
-            text: "Prezentul contract se completează cu anexele încheiate între părți pentru fiecare proiect sau eveniment în parte. În caz de divergență sau neconcordanță între prevederile prezentului contract-cadru și dispozițiile specifice ale unei anexe, prevederile anexei vor prevala exclusiv pentru proiectul sau evenimentul la care se referă, iar toate celelalte dispoziții ale contractului-cadru rămân aplicabile.",
-          }
-        : clauza,
-    ),
-  };
-});
+export const SECTIUNI_CONTRACT_V5 = SECTIUNI_CONTRACT_V4;
+
+const CLAUZA_PREVALENTA_ANEXA = {
+  id: "ax-prevalenta",
+  render: ({ numar }) => (
+    <p>
+      <strong>{numar}.</strong> Prezenta anexă face parte integrantă din contractul-cadru și completează sau particularizează dispozițiile acestuia pentru proiectul ori evenimentul descris în anexă. În caz de divergență sau neconcordanță, dispozițiile specifice ale prezentei anexe prevalează exclusiv pentru proiectul sau evenimentul la care se referă, iar celelalte dispoziții ale contractului-cadru rămân aplicabile.
+    </p>
+  ),
+};
 
 export const SECTIUNI_ANEXA_V3 = SECTIUNI_ANEXA_V2.map((section) => {
   if (section.id !== "anexa") return section;
@@ -898,8 +894,16 @@ export const SECTIUNI_ANEXA_V3 = SECTIUNI_ANEXA_V2.map((section) => {
   };
 });
 
+export const SECTIUNI_ANEXA_V5 = SECTIUNI_ANEXA_V3.map((section) => {
+  if (section.id !== "anexa") return section;
+  const clauze = [...section.clauze];
+  const indexPlata = clauze.findIndex((clauza) => clauza.id === "ax-plata");
+  clauze.splice(indexPlata, 0, CLAUZA_PREVALENTA_ANEXA);
+  return { ...section, clauze };
+});
+
 export const SECTIUNI_CONTRACT = SECTIUNI_CONTRACT_V5;
-export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V3;
+export const SECTIUNI_ANEXA = SECTIUNI_ANEXA_V5;
 
 export const getTemplateSections = (version) => {
   const templateVersion = Number(version) || CURRENT_TEMPLATE_VERSION;
@@ -921,5 +925,5 @@ export const getTemplateSections = (version) => {
   if (templateVersion === 4) {
     return { contract: SECTIUNI_CONTRACT_V4, anexa: SECTIUNI_ANEXA_V3 };
   }
-  return { contract: SECTIUNI_CONTRACT_V5, anexa: SECTIUNI_ANEXA_V3 };
+  return { contract: SECTIUNI_CONTRACT_V5, anexa: SECTIUNI_ANEXA_V5 };
 };

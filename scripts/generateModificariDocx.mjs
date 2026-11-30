@@ -350,7 +350,7 @@ const generateDocx = async () => {
             spacing: { before: 100, after: 50 },
           }),
           new Paragraph({
-            text: "• Dispozițiile specifice ale anexei prevalează exclusiv pentru proiectul sau evenimentul la care se referă, iar celelalte dispoziții ale contractului-cadru rămân aplicabile. Modificarea este inclusă în versiunea de template 5.",
+            text: "• În Anexă a fost introdus, înaintea punctului privind condițiile de plată, un punct distinct: dispozițiile specifice ale Anexei prevalează exclusiv pentru proiectul sau evenimentul la care se referă, iar celelalte dispoziții ale contractului-cadru rămân aplicabile. În numerotarea curentă, clauza este punctul 11, iar plata devine punctul 12. Modificarea este inclusă în versiunea de template 5.",
             bullet: { level: 0 },
           }),
         ],

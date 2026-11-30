@@ -137,6 +137,7 @@
 ## [30 Noiembrie 2026] Clarificarea prevalenței anexei
 
 ### 19. Efect limitat la proiectul din anexă
-- Clauza privind prevalența anexei precizează că dispozițiile specifice ale anexei prevalează exclusiv pentru proiectul sau evenimentul la care se referă.
-- Celelalte dispoziții ale contractului-cadru rămân aplicabile.
+- În Anexă a fost introdus, înaintea punctului privind condițiile de plată, un punct distinct privind relația dintre Anexă și contractul-cadru.
+- Dispozițiile specifice ale Anexei prevalează exclusiv pentru proiectul sau evenimentul la care se referă, iar celelalte dispoziții ale contractului-cadru rămân aplicabile.
+- În numerotarea curentă, această clauză este punctul `11`, iar condițiile de plată devin punctul `12`.
 - Modificarea este inclusă în versiunea de template `5`; documentele emise anterior rămân neschimbate.
