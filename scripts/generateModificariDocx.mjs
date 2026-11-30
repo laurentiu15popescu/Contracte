@@ -363,6 +363,16 @@ const generateDocx = async () => {
             text: "• Clauza privind prevalența Anexei este fixată ca punctul 11, inclusiv fără cheltuieli adiționale completate, iar condițiile de plată sunt afișate ca punctul 12. Corecția este inclusă în versiunea de template 6.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "21. Poziționarea ultimei clauze din Anexă:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Clauza privind prevalența Anexei a fost mutată după condițiile de plată și apare întotdeauna ca ultim punct contractual, imediat înainte de Defalcare cheltuieli. Modificarea este inclusă în versiunea de template 7.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

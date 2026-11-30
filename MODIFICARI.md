@@ -148,3 +148,10 @@
 - Clauza privind prevalența Anexei este fixată ca punctul `11`, inclusiv atunci când cheltuielile adiționale nu sunt completate.
 - Condițiile de plată sunt afișate ca punctul `12`.
 - Corecția este inclusă în versiunea de template `6`; documentele emise anterior rămân neschimbate.
+
+## [30 Noiembrie 2026] Clauza finală înainte de defalcarea cheltuielilor
+
+### 21. Poziționarea ultimei clauze din Anexă
+- Clauza privind prevalența Anexei a fost mutată după condițiile de plată.
+- Ea apare întotdeauna ca ultim punct contractual, imediat înainte de „Defalcare cheltuieli”.
+- Modificarea este inclusă în versiunea de template `7`; documentele emise anterior rămân neschimbate.
