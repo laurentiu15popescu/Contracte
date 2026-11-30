@@ -199,6 +199,20 @@ const generateDocx = async () => {
             text: "• Resursele locale de lucru din .claude au fost reorganizate în noul director .claude/SKILL, iar în public a fost adăugată o resursă imagine.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "9. Defalcare Total Plată în Anexă:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• În zona Total plată din Anexă sunt afișate distinct serviciile profesionale, transportul, diurna, cazarea și alte costuri adiționale.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Avansul pentru rezervarea datei este afișat separat, doar când se percepe, fără să fie adăugat încă o dată la totalul anexei.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

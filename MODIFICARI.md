@@ -76,3 +76,7 @@
 - **Documentație:** a fost adăugat generatorul `scripts/generateModificariDocx.mjs`, iar `MODIFICARI_APLICATIE.docx` este regenerat din jurnal.
 - **Organizare proiect:** resursele locale de lucru din `.claude/` au fost reorganizate în noul director `.claude/SKILL/`.
 - **Resursă publică:** a fost adăugat fișierul imagine `public/20260727_130412 (1).jpg`.
+
+### 9. Defalcare Total Plată în Anexă
+- În zona **Total plată** din `src/FluxContract/Anexa.jsx` sunt afișate distinct serviciile profesionale, transportul, diurna, cazarea și alte costuri adiționale.
+- Avansul pentru rezervarea datei este afișat separat, doar când se percepe, fără să fie adăugat încă o dată la totalul anexei.

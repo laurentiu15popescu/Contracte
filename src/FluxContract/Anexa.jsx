@@ -28,6 +28,24 @@ const Anexa = ({
   const custom = clientData.clauzeCustom?.anexa || {};
   const { sectiuniFinale, idMap } = aplicaOverrides(SECTIUNI_ANEXA, custom);
   const moneda = budgetData?.moneda === "EUR" ? "EUR" : "LEI";
+  const valoareServicii = Number(budgetData?.valoareServicii) || 0;
+  const costuriAditionale = [
+    { label: "Transport", value: Number(budgetData?.transport) || 0 },
+    { label: "Diurnă", value: Number(budgetData?.diurna) || 0 },
+    { label: "Cazare", value: Number(budgetData?.cazare) || 0 },
+    { label: "Alte costuri", value: Number(budgetData?.alteCheltuieli) || 0 },
+  ];
+  const sumaAvans =
+    budgetData?.sumaAvans !== undefined && budgetData?.sumaAvans !== ""
+      ? Number(budgetData.sumaAvans) || 0
+      : Math.round(
+          (valoareServicii * (Number(budgetData?.procentAvans) || 30)) / 100,
+        );
+  const formatSuma = (value) =>
+    Number(value).toLocaleString("ro-RO", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
 
   const ctxData = {
     ...clientData,
@@ -157,11 +175,47 @@ const Anexa = ({
 
               <div className="total-highlight">
                 Total plată: {calculeazaTotal()} {moneda}
-                {budgetData?.tipPlata === "avans" && (
-                  <div style={{ fontSize: "0.85em", fontWeight: "normal", marginTop: 4 }}>
-                    (din care avans rezervare dată: {budgetData?.sumaAvans || Math.round(((Number(budgetData?.valoareServicii) || 0) * (Number(budgetData?.procentAvans) || 30)) / 100)} {moneda})
+                <div
+                  style={{
+                    fontSize: "0.82em",
+                    fontWeight: "normal",
+                    margin: "8px auto 0",
+                    maxWidth: 360,
+                    textAlign: "left",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
+                    <span>Servicii profesionale</span>
+                    <strong>{formatSuma(valoareServicii)} {moneda}</strong>
                   </div>
-                )}
+                  {costuriAditionale.map((cost) =>
+                    cost.value > 0 ? (
+                      <div
+                        key={cost.label}
+                        style={{ display: "flex", justifyContent: "space-between", gap: 16 }}
+                      >
+                        <span>{cost.label}</span>
+                        <strong>{formatSuma(cost.value)} {moneda}</strong>
+                      </div>
+                    ) : null,
+                  )}
+                  {budgetData?.tipPlata === "avans" && sumaAvans > 0 && (
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: 16,
+                        marginTop: 4,
+                        paddingTop: 4,
+                        borderTop: "1px solid currentColor",
+                      }}
+                    >
+                      <span>Din care avans rezervare dată</span>
+                      <strong>{formatSuma(sumaAvans)} {moneda}</strong>
+                    </div>
+                  )}
+                </div>
                 {moneda === "EUR" && (
                   <div style={{ fontSize: "0.82em", fontWeight: "normal", marginTop: 2, color: "#666" }}>
                     (plata în lei la cursul BNR din ziua emiterii facturii)
