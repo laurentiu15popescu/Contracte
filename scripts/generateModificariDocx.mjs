@@ -281,6 +281,20 @@ const generateDocx = async () => {
             text: "• Clauzele sunt aplicabile în versiunea de template 3; versiunile emise anterior rămân neschimbate.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "14. Tabul Noutăți:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• A fost adăugat în meniul lateral un tab dedicat actualizărilor aplicației, iar Dashboard-ul afișează ultimele noutăți și numărul celor necitite.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Pagina prezintă istoricul scurt al modificărilor, organizat pe categorii, iar citirea este memorată local în browser fără date suplimentare în Firestore.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

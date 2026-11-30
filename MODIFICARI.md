@@ -99,3 +99,11 @@
 - În cazul renunțării, anulării sau nerespectării datei reprogramate din motive imputabile Beneficiarului, avansul poate fi reținut cu titlu de clauză penală.
 - În cazul în care Furnizorul nu poate presta serviciile din motive imputabile acestuia, se restituie exact suma primită cu titlu de avans, fără restituire dublă.
 - Clauzele sunt aplicabile în versiunea de template `3`; versiunile emise anterior rămân neschimbate.
+
+## [30 Noiembrie 2026] Noutăți în aplicație
+
+### 14. Tabul „Noutăți”
+- A fost adăugat în meniul lateral un tab dedicat actualizărilor aplicației.
+- Dashboard-ul afișează un card cu ultimele noutăți și numărul actualizărilor necitite.
+- Pagina prezintă istoricul scurt al modificărilor, organizat pe categorii, fără date suplimentare în Firestore.
+- Actualizările citite sunt memorate local în browser prin `localStorage`.

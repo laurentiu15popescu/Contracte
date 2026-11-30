@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import Contract from "./FluxContract/Contract";
 import Anexa from "./FluxContract/Anexa";
@@ -66,6 +66,8 @@ import HubPage from "./shared/HubPage";
 import ContSetari from "./Sistem/ContSetari";
 import { useDialog } from "./shared/Dialog";
 import { CURRENT_TEMPLATE_VERSION } from "./shared/templateVersion";
+import Updates from "./shared/Updates";
+import { APP_UPDATES, UPDATES_STORAGE_KEY, readUpdatesState } from "./shared/appUpdates";
 
 /* ---------- empty factories (neschimbate) ---------- */
 const emptyClient = () => ({
@@ -175,6 +177,13 @@ function App() {
   const stored = loadLocal();
   const [step, setStep] = useState("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [readUpdateIds, setReadUpdateIds] = useState(readUpdatesState);
+  const unreadUpdates = APP_UPDATES.filter((update) => !readUpdateIds.includes(update.id)).length;
+  const markAllUpdatesRead = useCallback(() => {
+    const ids = APP_UPDATES.map((update) => update.id);
+    setReadUpdateIds(ids);
+    try { window.localStorage.setItem(UPDATES_STORAGE_KEY, JSON.stringify(ids)); } catch { /* localStorage indisponibil */ }
+  }, []);
   useEffect(() => {
     setMenuOpen(false);
   }, [step]); // închide drawer-ul la navigare (mobil)
@@ -1695,6 +1704,7 @@ function App() {
   const isAnnex = currentAnexa !== null;
   const isClient = step === "client";
   const isDashboard = step === "dashboard";
+  const isUpdates = step === "noutati";
   const isRapoarte = step === "rapoarte";
   const isSaved =
     step === "salvate" ||
@@ -1826,6 +1836,15 @@ function App() {
           <span>
             <Icon name="home" /> Dashboard
           </span>
+        </button>
+        <button
+          className={`nav-item ${isUpdates ? "active" : ""}`}
+          onClick={() => setStep("noutati")}
+        >
+          <span>
+            <Icon name="refresh" /> Noutăți
+          </span>
+          {unreadUpdates > 0 && <span className="nav-meta nav-unread">{unreadUpdates}</span>}
         </button>
         <button
           className={`nav-item ${isRapoarte ? "active" : ""}`}
@@ -2015,8 +2034,12 @@ function App() {
             }
             onGoReports={() => setStep("rapoarte")}
             onShowBlankTemplate={handleShowBlankTemplate}
+            onOpenUpdates={() => setStep("noutati")}
+            unreadUpdates={unreadUpdates}
           />
         )}
+
+        {isUpdates && <Updates onBack={() => setStep("dashboard")} onMarkAllRead={markAllUpdatesRead} />}
 
         {/* Rapoarte */}
         {isRapoarte && (

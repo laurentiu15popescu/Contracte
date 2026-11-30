@@ -1,0 +1,18 @@
+export const UPDATES_STORAGE_KEY = "aluma_app_updates_read_v1";
+
+export const APP_UPDATES = [
+  { id: "template-versioning-v3", date: "30 noiembrie 2026", category: "Contracte", title: "Contractele emise își păstrează forma", summary: "Contractele și anexele emise folosesc versiunea de template salvată la emitere.", details: ["Modificările ulterioare se aplică doar contractelor și anexelor noi.", "Documentele istorice rămân neschimbate și pot fi redeschise fără să preia clauzele noi."] },
+  { id: "advance-rescheduling", date: "30 noiembrie 2026", category: "Anexe", title: "Avans și reprogramare pentru ședințele foto", summary: "Anexele noi includ reguli clare pentru avans, anulare și reprogramarea unică a ședinței foto.", details: ["Avansul pentru rezervarea datei este imputabil în total și poate fi reținut ca penalitate când anularea este imputabilă Beneficiarului.", "Dacă Furnizorul nu poate presta din motive imputabile lui, restituie exact suma primită.", "Ședința foto poate fi reprogramată o singură dată, de comun acord și confirmat în scris."] },
+  { id: "payment-breakdown", date: "30 noiembrie 2026", category: "Plăți", title: "Defalcarea cheltuielilor înainte de total", summary: "Anexa afișează separat serviciile, transportul, diurna, cazarea și costurile adiționale.", details: ["Defalcarea apare înaintea valorii finale Total plată.", "Avansul este evidențiat separat și nu este adăugat de două ori la total."] },
+  { id: "photo-event-projects", date: "30 noiembrie 2026", category: "Flux contract", title: "Formulare adaptate pentru foto și evenimente", summary: "Tipul proiectului controlează câmpurile și clauzele potrivite pentru ședințe foto sau evenimente.", details: ["Pentru ședințe foto sunt disponibile durata, fotografiile incluse și prețul fotografiei extra.", "Termenele de predare și datele calculate sunt afișate direct în formular și în anexă."] },
+];
+
+export function readUpdatesState() {
+  if (typeof window === "undefined") return [];
+  try {
+    const value = JSON.parse(window.localStorage.getItem(UPDATES_STORAGE_KEY) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}

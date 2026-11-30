@@ -340,6 +340,7 @@ body {
 .app-sidebar .nav-item.active .nav-num { background: var(--accent); color: #fff; }
 .app-sidebar .nav-num { background: rgba(42,38,34,0.08); color: var(--ink-2); font-weight: 700; }
 .app-sidebar .nav-meta { color: var(--muted); font-weight: 500; }
+.app-sidebar .nav-unread { min-width: 20px; padding: 2px 6px; border-radius: 999px; background: #ef4444; color: #fff; text-align: center; font-size: 10px; font-weight: 800; }
 .app-sidebar .nav-del { color: var(--muted); }
 .app-sidebar .nav-del:hover { background: rgba(162,59,42,0.12); color: var(--danger); }
 .app-sidebar .nav-section-label {
