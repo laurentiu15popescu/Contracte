@@ -323,6 +323,16 @@ const generateDocx = async () => {
             text: "• Câmpul Plafon penalități întârziere (%) este disponibil direct în formularul Contract nou, sub datele bancare ale Beneficiarului, iar valoarea introdusă este preluată automat în punctul 4.4.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "17. Actualizarea jurnalului de noutăți:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• A fost adăugată notificarea pentru câmpul nou din formularul Contract nou; aceasta are un identificator separat și apare necitită până la deschiderea actualizării.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

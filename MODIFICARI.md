@@ -121,3 +121,9 @@
 ### 16. Câmp pentru plafonul penalităților
 - Câmpul **Plafon penalități întârziere (%)** este disponibil direct în formularul „Contract nou”, sub datele bancare ale Beneficiarului.
 - Valoarea introdusă este preluată automat în punctul 4.4 din macheta contractului.
+
+## [30 Noiembrie 2026] Notificare pentru plafonul penalităților
+
+### 17. Actualizarea jurnalului de noutăți
+- A fost adăugată notificarea pentru câmpul nou din formularul „Contract nou”.
+- Notificarea este identificată separat și apare necitită pentru utilizatorii care nu au deschis încă această actualizare.
