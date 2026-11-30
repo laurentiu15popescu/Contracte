@@ -295,6 +295,10 @@ const generateDocx = async () => {
             text: "• Pagina prezintă istoricul scurt al modificărilor, organizat pe categorii, iar citirea este memorată local în browser fără date suplimentare în Firestore.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            text: "• Pagina Noutăți folosește aceeași structură vizuală ca Dashboard-ul și celelalte taburi: hero, etichetă de secțiune și panouri standard.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

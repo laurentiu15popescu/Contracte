@@ -107,3 +107,4 @@
 - Dashboard-ul afișează un card cu ultimele noutăți și numărul actualizărilor necitite.
 - Pagina prezintă istoricul scurt al modificărilor, organizat pe categorii, fără date suplimentare în Firestore.
 - Actualizările citite sunt memorate local în browser prin `localStorage`.
+- Pagina „Noutăți” folosește aceeași structură vizuală ca Dashboard-ul și celelalte taburi: hero, etichetă de secțiune și panouri standard.

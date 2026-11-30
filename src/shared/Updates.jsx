@@ -9,24 +9,24 @@ export default function Updates({ onBack, onMarkAllRead }) {
   }, [onMarkAllRead]);
 
   return (
-    <div className="updates-page">
-      <div className="updates-header">
-        <button type="button" className="updates-back" onClick={onBack}>
-          ← Înapoi la Dashboard
-        </button>
-        <div className="updates-title-row">
+    <div className="dash updates-page">
+      <div className="dash-hero">
+        <div className="dash-hero-inner">
           <div>
-            <div className="updates-eyebrow">Jurnal aplicație</div>
+            <div className="dash-hero-eyebrow">Jurnal aplicație</div>
             <h1>Noutăți și actualizări</h1>
             <p>Vezi pe scurt ce s-a schimbat în aplicația de contracte.</p>
           </div>
-          <div className="updates-title-icon"><Icon name="refresh" /></div>
+          <button type="button" className="dash-hero-cta" onClick={onBack}>
+            ← Dashboard
+          </button>
         </div>
       </div>
 
+      <div className="section-cap">Istoric actualizări</div>
       <div className="updates-list">
         {APP_UPDATES.map((update) => (
-          <article className="update-card" key={update.id}>
+          <article className="panel update-card" key={update.id}>
             <div className="update-card-top">
               <span className="update-category">{update.category}</span>
               <time>{update.date}</time>
