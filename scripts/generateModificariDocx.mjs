@@ -343,6 +343,16 @@ const generateDocx = async () => {
             text: "• Cardul Noutăți aplicație a fost eliminat din Dashboard; actualizările rămân accesibile din sidebar, cu badge-ul pentru notificările necitite.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "19. Clarificarea prevalenței anexei:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Dispozițiile specifice ale anexei prevalează exclusiv pentru proiectul sau evenimentul la care se referă, iar celelalte dispoziții ale contractului-cadru rămân aplicabile. Modificarea este inclusă în versiunea de template 5.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

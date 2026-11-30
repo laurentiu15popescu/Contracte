@@ -133,3 +133,10 @@
 ### 18. Simplificare Dashboard
 - Cardul „Noutăți aplicație” a fost eliminat din Dashboard.
 - Actualizările rămân accesibile din sidebar, cu badge-ul pentru notificările necitite.
+
+## [30 Noiembrie 2026] Clarificarea prevalenței anexei
+
+### 19. Efect limitat la proiectul din anexă
+- Clauza privind prevalența anexei precizează că dispozițiile specifice ale anexei prevalează exclusiv pentru proiectul sau evenimentul la care se referă.
+- Celelalte dispoziții ale contractului-cadru rămân aplicabile.
+- Modificarea este inclusă în versiunea de template `5`; documentele emise anterior rămân neschimbate.
