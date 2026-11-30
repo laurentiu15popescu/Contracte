@@ -174,7 +174,6 @@ const Anexa = ({
               })}
 
               <div className="total-highlight">
-                Total plată: {calculeazaTotal()} {moneda}
                 <div
                   style={{
                     fontSize: "0.82em",
@@ -185,6 +184,7 @@ const Anexa = ({
                     lineHeight: 1.5,
                   }}
                 >
+                  <div style={{ fontWeight: "bold", marginBottom: 4 }}>Defalcare cheltuieli</div>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}>
                     <span>Servicii profesionale</span>
                     <strong>{formatSuma(valoareServicii)} {moneda}</strong>
@@ -215,6 +215,9 @@ const Anexa = ({
                       <strong>{formatSuma(sumaAvans)} {moneda}</strong>
                     </div>
                   )}
+                </div>
+                <div style={{ marginTop: 10 }}>
+                  <strong>Total plată: {calculeazaTotal()} {moneda}</strong>
                 </div>
                 {moneda === "EUR" && (
                   <div style={{ fontSize: "0.82em", fontWeight: "normal", marginTop: 2, color: "#666" }}>

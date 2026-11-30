@@ -213,6 +213,16 @@ const generateDocx = async () => {
             text: "• Avansul pentru rezervarea datei este afișat separat, doar când se percepe, fără să fie adăugat încă o dată la totalul anexei.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "10. Ordinea defalcării în Total Plată:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Defalcarea cheltuielilor este afișată înaintea valorii finale Total plată, pentru o citire mai clară a sumelor din Anexă.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

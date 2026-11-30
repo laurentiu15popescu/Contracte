@@ -80,3 +80,6 @@
 ### 9. Defalcare Total Plată în Anexă
 - În zona **Total plată** din `src/FluxContract/Anexa.jsx` sunt afișate distinct serviciile profesionale, transportul, diurna, cazarea și alte costuri adiționale.
 - Avansul pentru rezervarea datei este afișat separat, doar când se percepe, fără să fie adăugat încă o dată la totalul anexei.
+
+### 10. Ordinea defalcării în Total Plată
+- Defalcarea cheltuielilor este afișată înaintea valorii finale **Total plată**, pentru o citire mai clară a sumelor din Anexă.
