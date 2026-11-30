@@ -1,0 +1,78 @@
+# Jurnal de Modificări și Actualizări Aplicație (CONTRACTE_APP - ALUMA S.R.L.)
+
+> **Notă obligatorie pentru AI:** Acest fișier și documentul Word asociat `MODIFICARI_APLICATIE.docx` trebuie verificate și actualizate automat la fiecare set de modificări aduse codului, fără ca utilizatorul să fie nevoit să o ceară. Pentru a regenera documentul Word după actualizarea acestui fișier se rulează scriptul `node scripts/generateModificariDocx.mjs`.
+
+---
+
+## [30 Noiembrie 2026] Actualizări Anexă, Contract și Flux Proiecte
+
+### 1. Termen de păstrare redus la 30 de zile
+- **Contract principal (`of-pastrare`):** redus de la 90 de zile la **30 de zile calendaristice**.
+- **Anexa (`ax-pastrare`):** redus de la 90 de zile la **30 de zile calendaristice**.
+
+### 2. Clauză de feedback și revizuiri (`ax-feedback`)
+- Termen de **7 zile calendaristice** pentru confirmarea sau infirmarea materialului final de către Beneficiar.
+- **Acceptare tacită** la expirarea termenului fără răspuns.
+- **O singură rundă de modificări** inclusă gratuit în limita cerințelor agreate inițial.
+- Modificările suplimentare se taxează pe oră, cu selector de monedă **LEI / oră** sau **EUR / oră** și input compact în formular.
+
+### 3. Câmp nou: Observații locație
+- Câmp dedicat `observatiiLocatie` adăugat lângă *Locație* în formular.
+- Păstrează sugestiile de localități curate în `localStorage` fără a le polua cu adrese sau denumiri de săli.
+- În textul anexei se afișează automat: `în [Locație] ([Observații locație])`.
+- Salvat și persistat în modelele din Bibliotecă (`defaultEvent`) și în exportul Excel.
+
+### 4. Selector Tip proiect: Ședință foto vs. Eveniment
+- Selector între **Ședință foto** (implicit) și **Eveniment**, cu acordare gramaticală în clauza `ax-eveniment`.
+- **Clauze Eveniment:**
+  - Câmp durată prezență (ore) cu taxare suplimentară pe oră la depășire.
+  - Clauză expresă de documentare a evenimentului, surprindere a atmosferei și a punctelor cheie indicate de Beneficiar.
+  - Termen clasic de predare.
+- **Clauze Ședință foto:**
+  - Durată shooting (ore) pe platou, cu clauză de taxare pe oră a depășirii timpului de lucru (independent de pozele alese).
+  - Pachet de fotografii incluse + câmp opțional pentru preț/poză suplimentară.
+
+### 5. Predare în 3 etape și Clauză juridică de decădere (Ședință foto)
+- Calcul automat al celor 3 date calendaristice exacte afișate în formular și inserate în Anexă:
+  - **a)** Data predare galerie brută (`dataEveniment` + `zilePredare`).
+  - **b)** Data limită selecție client (`Data a` + 30 de zile calendaristice).
+  - **c)** Data livrare finală (`Data b` + 10 zile lucrătoare).
+- **Clauză de decădere și închidere de plin drept:** Dacă Beneficiarul nu transmite selecția în termen de 30 de zile calendaristice, proiectul se consideră finalizat de plin drept, serviciile Furnizorului sunt integral prestate prin livrarea brutului, clientul este decăzut din dreptul de a mai solicita editarea, iar plata rămâne integral datorată fără drept de restituire.
+
+### 6. Monedă simplificată Anexă: exclusiv LEI sau EUR
+- **Eliminare convertor / scraping curs BNR:** a fost eliminat apelul de adus curs valutar de pe internet și conversia automată prin multiplicare forțată a sumelor.
+- **Selector de monedă pentru Anexă:** opțiuni clare `LEI` (implicit) sau `EUR`.
+- **Regulă unitară de monedă:** dacă se alege `EUR`, toate elementele din anexă trec în EUR (servicii, cheltuieli de transport/cazare/diurnă, tarife orare suplimentare, preț poză suplimentară, totalul de plată).
+- **Mențiune legală pentru EUR:** când se alege EUR, clauza de plată stipulează expres:
+  *„Plata se va face în lei, la cursul de schimb oficial al Băncii Naționale a României (BNR) valabil în ziua emiterii facturii fiscale de către Furnizor, în termen de X zile calendaristice de la primirea facturii, în contul indicat de Furnizor.”*
+- **Afișare Total Plată:** la EUR, în caseta de total este evidențiat totalul în EUR împreună cu nota: *„(plata în lei la cursul BNR din ziua emiterii facturii)”*.
+
+
+### 7. Clauze de plată, avans și anulare per-Anexă (cu prioritate față de Contractul-cadru)
+
+#### Modificări Contract-cadru
+- **Clauza `ob-anulare` (Obligațiile Beneficiarului):** Înlocuită cu o formulare generică care trimite la condițiile specifice din fiecare Anexă. Prevederile Anexei prevalează față de Contract.
+- **Clauza nouă `fin-prevalenta` (Clauze finale):** Adăugată explicit: *„În caz de divergență sau neconcordanță între prevederile contractului-cadru și dispozițiile specifice ale unei anexe, prevederile anexei vor prevala."*
+- **Clauza `ax-predare`:** Livrarea materialelor finale este condiționată explicit de achitarea integrală a tuturor facturilor emise de Furnizor.
+
+#### Modificări Formular Anexă și Template (App.jsx + contractTemplate.jsx)
+- **Selector Condiții de Plată:** Radio cu 2 variante clare:
+  - **Varianta A — Cu avans la semnare** (implicit/recomandată):
+    - Câmp `Procent avans` (implicit 30%, editabil).
+    - Câmp `Sumă avans` calculat automat din valoarea serviciilor (fără logistică), editabil manual.
+    - Calculul se recalculează automat la schimbarea valorii serviciilor sau a procentului.
+    - Avansul se achită în **3 zile** de la semnare; rezervarea datei se confirmă doar după achitare.
+    - Diferența rămasă se achită pe baza facturii emise în ziua desfășurării proiectului.
+    - **Avansul NU se restituie** la renunțare/anulare (arvună confirmatorie), excepție forță majoră.
+  - **Varianta B — Fără avans**:
+    - Plată integrală pe baza facturii emise în ziua proiectului, scadentă în 10 zile.
+    - La anulare/renunțare din culpa Beneficiarului, indiferent de momentul notificării: **clauză penală forfetară de 25%** din valoarea serviciilor (suma calculată și afișată dinamic în formular).
+- **Livrare condiționată:** Livrarea materialelor finale pe suport digital se face **numai după achitarea integrală** a contravalorii serviciilor.
+- **Total Plată (Anexa tipărită):** Dacă există avans, se afișează suma avansului ca subcategorie a totalului.
+
+### 8. Modificări suplimentare din sesiunea de azi
+- **Formularul Anexei (`src/App.jsx`):** au fost extinse câmpurile pentru proiecte foto și evenimente, inclusiv locație, durată, fotografii incluse, tarif orar, monedă și condiții de plată.
+- **Template-uri și export:** datele noi sunt reflectate în clauzele contractuale, în previzualizare și în exportul Excel (`contractTemplate.jsx`, `Anexa.jsx`, `excelExport.js`).
+- **Documentație:** a fost adăugat generatorul `scripts/generateModificariDocx.mjs`, iar `MODIFICARI_APLICATIE.docx` este regenerat din jurnal.
+- **Organizare proiect:** resursele locale de lucru din `.claude/` au fost reorganizate în noul director `.claude/SKILL/`.
+- **Resursă publică:** a fost adăugat fișierul imagine `public/20260727_130412 (1).jpg`.

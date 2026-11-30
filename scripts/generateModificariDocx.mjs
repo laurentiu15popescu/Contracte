@@ -1,0 +1,213 @@
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, BorderStyle } from "docx";
+import fs from "fs";
+import path from "path";
+
+const generateDocx = async () => {
+  const doc = new Document({
+    sections: [
+      {
+        properties: {},
+        children: [
+          new Paragraph({
+            text: "Jurnal de Modificări și Actualizări Aplicație Contracte",
+            heading: HeadingLevel.TITLE,
+            spacing: { after: 200 },
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "Aplicație: ", bold: true }),
+              new TextRun("CONTRACTE_APP (ALUMA S.R.L.)"),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "Ultima actualizare: ", bold: true }),
+              new TextRun(new Date().toLocaleDateString("ro-RO") + " " + new Date().toLocaleTimeString("ro-RO")),
+            ],
+            spacing: { after: 300 },
+          }),
+          new Paragraph({
+            text: "Notă obligatorie pentru asistentul AI: Acest document și fișierul corespondent MODIFICARI.md sunt interogate și actualizate automat după fiecare set de modificări aduse codului, fără a necesita o solicitare explicită din partea utilizatorului.",
+            spacing: { after: 300 },
+          }),
+
+          new Paragraph({
+            text: "Sesiunea 30 Noiembrie 2026 — Actualizări Anexă și Flux Proiecte",
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 200, after: 150 },
+          }),
+
+          new Paragraph({
+            children: [
+              new TextRun({ text: "1. Termen de păstrare redus la 30 de zile:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• În Anexa (clauza ax-pastrare) și în Contractul principal (clauza of-pastrare), termenul de păstrare a imaginilor pe suport digital a fost redus de la 90 de zile calendaristice la 30 de zile calendaristice de la data predării.",
+            bullet: { level: 0 },
+          }),
+
+          new Paragraph({
+            children: [
+              new TextRun({ text: "2. Clauză nouă de feedback și revizuiri (ax-feedback):", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Termen de 7 zile calendaristice pentru Beneficiar de la transmiterea materialului final pentru confirmare sau formulare obiecții.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Acceptare tacită a materialului la expirarea celor 7 zile dacă nu se primește răspuns.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• O singură rundă de modificări inclusă gratuit în limita cerințelor inițiale.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Modificările suplimentare se taxează pe oră, cu selector de monedă LEI/oră sau EUR/oră și input compact în formular.",
+            bullet: { level: 0 },
+          }),
+
+          new Paragraph({
+            children: [
+              new TextRun({ text: "3. Câmp nou: Observații locație:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Adăugat câmp dedicat lângă Locație în formular (păstrând sugestiile de localități nepoluate).",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Textul se integrează automat în Anexă: ex. «în București - Sector 1 (Hotel Hilton, Sala Ballroom)».",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Integrat și salvat automat în modelele din Bibliotecă (defaultEvent) și în exportul Excel.",
+            bullet: { level: 0 },
+          }),
+
+          new Paragraph({
+            children: [
+              new TextRun({ text: "4. Tip proiect (Ședință foto vs. Eveniment):", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Selector dedicat în formular între «Ședință foto» (implicit) și «Eveniment».",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Clauze specifice Eveniment: durată prezență (ore), depășire orară taxată suplimentar și clauză expresă de fotografii de documentare a evenimentului și a momentelor cheie.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Clauze specifice Ședință foto: durată shooting (ore) cu taxare separată a depășirii timpului de lucru pe platou; număr fotografii incluse în pachet și preț per poză suplimentară.",
+            bullet: { level: 0 },
+          }),
+
+          new Paragraph({
+            children: [
+              new TextRun({ text: "5. Flux de predare în 3 etape și clauză juridică de decădere (Ședință foto):", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Calcul automat exact al celor 3 date calendaristice: (a) Data predare galerie brută, (b) Data limită selecție client (30 de zile calendaristice), (c) Data livrare finală materiale editate (10 zile lucrătoare de la selecție).",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Clauză fermă de decădere și închidere de plin drept a proiectului: dacă Beneficiarul nu transmite selecția în termenul de 30 de zile de la primirea brutului, proiectul se consideră finalizat de plin drept, serviciile integral prestate, clientul este decăzut din dreptul de a mai cere editarea, iar plata rămâne integral datorată fără drept de restituire.",
+            bullet: { level: 0 },
+          }),
+
+          new Paragraph({
+            children: [
+              new TextRun({ text: "6. Monedă simplificată Anexă: doar LEI sau EUR:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• S-a eliminat aducerea cursului de pe internet (scraping curs BNR) și forțarea conversiei sumelor.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Selector simplificat direct în formularul de Buget: LEI (implicit) sau EUR.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Regula «totul în EUR sau totul în LEI»: la selectarea EUR, toate valorile din Anexă (valoarea serviciilor, transport, diurnă, cazare, alte cheltuieli, tarif orar suplimentar, preț poză extra) trec automat în EUR.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Mențiune contractuală la plata în EUR: clauza de plată stipulează expres că plata se va efectua în lei la cursul oficial BNR din ziua emiterii facturii de către Furnizor, iar la totalul anexei se adaugă nota corespunzătoare.",
+            bullet: { level: 0 },
+          }),
+
+          new Paragraph({
+            children: [
+              new TextRun({ text: "7. Clauze de plată, avans și anulare per-Anexă (cu prioritate față de Contractul-cadru):", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Clauza ob-anulare din Contract înlocuită cu o formulare generică care trimite la condițiile specifice din Anexă. Clauza nouă fin-prevalenta stipulează expres că prevederile Anexei prevalează față de Contract.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Livrarea materialelor finale pe suport digital este condiționată de achitarea integrală a tuturor facturilor emise de Furnizor (clauza ax-predare actualizată).",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Selector nou în formularul Anexei — Condiții de Plată:",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "  → Varianta A (Cu avans la semnare, implicit): câmpuri Procent avans (implicit 30%) și Sumă avans calculată automat din valoarea serviciilor (fără logistică). Avansul se achită în 3 zile de la semnare pentru confirmarea rezervării datei. NU se restituie la anulare (arvună confirmatorie), excepție forță majoră.",
+            bullet: { level: 1 },
+          }),
+          new Paragraph({
+            text: "  → Varianta B (Fără avans): plată integrală pe factura emisă în ziua proiectului, scadentă în 10 zile. La anulare/renunțare din culpa Beneficiarului, indiferent de momentul notificării, Furnizorul facturează o clauză penală forfetară de 25% din valoarea serviciilor.",
+            bullet: { level: 1 },
+          }),
+          new Paragraph({
+            text: "• Suma avansului apare ca subcategorie a totalului în caseta de Total Plată din Anexa tipărită.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "8. Modificări suplimentare din sesiunea de azi:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Formularul Anexei a fost extins pentru proiecte foto și evenimente, cu câmpuri pentru locație, durată, fotografii incluse, tarif orar, monedă și condiții de plată.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Datele noi sunt reflectate în clauzele contractuale, previzualizare și exportul Excel.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• A fost adăugat generatorul scripts/generateModificariDocx.mjs, iar documentul Word este regenerat din jurnal.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Resursele locale de lucru din .claude au fost reorganizate în noul director .claude/SKILL, iar în public a fost adăugată o resursă imagine.",
+            bullet: { level: 0 },
+          }),
+        ],
+      },
+    ],
+  });
+
+  const buffer = await Packer.toBuffer(doc);
+  const outPath = path.resolve("d:/APLICATII GPT/CONTRACTE_APP/MODIFICARI_APLICATIE.docx");
+  fs.writeFileSync(outPath, buffer);
+  console.log("Fisier DOCX generat la:", outPath);
+};
+
+generateDocx().catch(console.error);

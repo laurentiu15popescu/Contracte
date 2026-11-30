@@ -43,6 +43,7 @@ src/
 4. **Don't auto-save Firestore writes from tests** — use the Firebase Emulator (see below).
 5. **Don't add new dependencies** unless absolutely necessary. Check `package.json` first.
 6. **Preserve Romanian copy** in UI strings.
+7. **Jurnal modificări obligatoriu (`MODIFICARI_APLICATIE.docx` & `MODIFICARI.md`)**: După fiecare serie de modificări aduse codului, asistentul AI TREBUIE să citească/interogheze `MODIFICARI.md` și să actualizeze `MODIFICARI.md` și `scripts/generateModificariDocx.mjs`, rulând apoi `node scripts/generateModificariDocx.mjs` pentru a menține fișierul Word `MODIFICARI_APLICATIE.docx` mereu actualizat la zi, fără să fie nevoie ca utilizatorul să o ceară.
 
 ## Firebase Emulator (for testing without touching prod)
 

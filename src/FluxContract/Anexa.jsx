@@ -27,6 +27,7 @@ const Anexa = ({
 
   const custom = clientData.clauzeCustom?.anexa || {};
   const { sectiuniFinale, idMap } = aplicaOverrides(SECTIUNI_ANEXA, custom);
+  const moneda = budgetData?.moneda === "EUR" ? "EUR" : "LEI";
 
   const ctxData = {
     ...clientData,
@@ -154,7 +155,19 @@ const Anexa = ({
                 );
               })}
 
-              <div className="total-highlight">Total plată: {calculeazaTotal()} LEI</div>
+              <div className="total-highlight">
+                Total plată: {calculeazaTotal()} {moneda}
+                {budgetData?.tipPlata === "avans" && (
+                  <div style={{ fontSize: "0.85em", fontWeight: "normal", marginTop: 4 }}>
+                    (din care avans rezervare dată: {budgetData?.sumaAvans || Math.round(((Number(budgetData?.valoareServicii) || 0) * (Number(budgetData?.procentAvans) || 30)) / 100)} {moneda})
+                  </div>
+                )}
+                {moneda === "EUR" && (
+                  <div style={{ fontSize: "0.82em", fontWeight: "normal", marginTop: 2, color: "#666" }}>
+                    (plata în lei la cursul BNR din ziua emiterii facturii)
+                  </div>
+                )}
+              </div>
 
               <div className="doc-signatures">
                 <div className="signature-box">

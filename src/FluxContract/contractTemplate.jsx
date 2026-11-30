@@ -169,7 +169,7 @@ export const SECTIUNI_CONTRACT = [
       },
       {
         id: "of-penalitati",
-        text: "În cazul întârzierii livrării materialelor finale cu mai mult de **5 zile lucrătoare** față de termenul convenit, Beneficiarul va avea dreptul să solicite penalități de întârziere în cuantum de **0,1%** din valoarea serviciilor aferente livrării întârziate pentru fiecare zi de întârziere, fără ca valoarea totală a acestor penalități să poată depăși **10%** din valoarea respectivelor servicii.",
+        text: "În cazul întârzierii livrării materialelor finale cu mai mult de **5 zile lucrătoare** față de termenul convenit, Beneficiarul va avea dreptul să solicite penalități de întârziere în cuantum de **0,1%** din valoarea serviciilor aferente livrării întârziate pentru fiecare zi de întârziere, fără ca valoarea totală a acestor penalități să poată depăși **15%** din valoarea respectivelor servicii.",
       },
       {
         id: "of-echipament",
@@ -192,7 +192,7 @@ export const SECTIUNI_CONTRACT = [
       },
       {
         id: "of-pastrare",
-        text: "Furnizorul are obligația de a păstra imaginile în formă finală, pe suport digital la rezoluție mare, timp de **90 de zile calendaristice** de la data predării acestora către Beneficiar. După expirarea acestui termen, Furnizorul nu mai răspunde pentru indisponibilitatea, pierderea sau distrugerea materialelor, Beneficiarul având obligația de a-și constitui propria arhivă în interiorul termenului menționat.",
+        text: "Furnizorul are obligația de a păstra imaginile în formă finală, pe suport digital la rezoluție mare, timp de **30 de zile calendaristice** de la data predării acestora către Beneficiar. După expirarea acestui termen, Furnizorul nu mai răspunde pentru indisponibilitatea, pierderea sau distrugerea materialelor, Beneficiarul având obligația de a-și constitui propria arhivă în interiorul termenului menționat.",
       },
       {
         id: "of-remediere",
@@ -212,20 +212,19 @@ export const SECTIUNI_CONTRACT = [
       },
       {
         id: "ob-plata",
-        text: "Beneficiarul se obligă să efectueze plata în lei, pe baza facturii fiscale emise de către Furnizor, în termen de **10 zile calendaristice** de la primirea facturii, în contul indicat de Furnizor.",
+        text: "Beneficiarul se obligă să efectueze plata în condițiile și la termenele stabilite prin anexele aplicabile fiecărui proiect. Livrarea materialelor finale pe suport digital este condiționată de achitarea integrală a contravalorii serviciilor.",
       },
       {
         id: "ob-anulare",
-        text: "În considerarea faptului că Furnizorul poate rezerva data și intervalul necesare prestării serviciilor, anularea de către Beneficiar a unui proiect sau eveniment deja confirmat va atrage obligația de plată a unei compensații, după cum urmează:",
+        text: "În considerarea faptului că Furnizorul rezervă data și blochează disponibilitatea în calendarul profesional pentru prestarea serviciilor, condițiile de plată și anulare sunt stabilite prin fiecare anexă în parte, în una dintre următoarele modalități:",
         items: [
-          "a) fără compensație, dacă anularea este notificată cu mai mult de **7 zile calendaristice** înainte de data stabilită pentru prestarea serviciilor;",
-          "b) **25%** din prețul serviciilor aferente proiectului sau evenimentului respectiv, dacă anularea este notificată într-un interval mai mic de **7 zile calendaristice**, dar mai mare de **48 de ore** înainte de data stabilită;",
-          "c) **50%** din prețul serviciilor aferente proiectului sau evenimentului respectiv, dacă anularea este notificată cu mai puțin de **48 de ore** înainte de data stabilită.",
+          "**Varianta cu avans** — Beneficiarul achită un avans procentual din valoarea serviciilor profesionale (fără cheltuieli logistice), în termenul prevăzut în anexă, drept condiție a rezervării ferme a datei. Suma achitată cu titlu de avans are natura unei arvune confirmatorii și **nu se restituie** în cazul în care Beneficiarul renunță la servicii, anulează sau solicită reprogramarea, cu excepția intervenirii unui caz de forță majoră. Diferența rămasă se achită pe baza facturii fiscale emise de Furnizor după prestarea serviciilor în ziua desfășurării proiectului;",
+          "**Varianta fără avans** — Plata integrală se face pe baza facturii emise de Furnizor după prestarea serviciilor, în termenul prevăzut în anexă. În cazul în care Beneficiarul renunță la servicii, anulează sau împiedică desfășurarea proiectului din motive ce nu țin de culpa Furnizorului, **indiferent de momentul notificării**, Furnizorul este îndreptățit să factureze o despăgubire forfetară (clauză penală) în cuantum de **25% din valoarea serviciilor profesionale** contractate prin anexa respectivă.",
         ],
       },
       {
         id: "ob-intarziere",
-        text: "În cazul întârzierii plății cu mai mult de **5 zile calendaristice** față de termenul convenit, Furnizorul va avea dreptul să solicite **penalități de întârziere în cuantum de 0,1%** din valoarea neachitată pentru fiecare zi de întârziere, fără ca valoarea totală a acestor penalități să poată depăși **10%** din suma datorată.",
+        text: "În cazul întârzierii plății cu mai mult de **5 zile calendaristice** față de termenul convenit, Furnizorul va avea dreptul să solicite **penalități de întârziere în cuantum de 0,1%** din valoarea neachitată pentru fiecare zi de întârziere, fără ca valoarea totală a acestor penalități să poată depăși **15%** din suma datorată.",
       },
     ],
   },
@@ -380,6 +379,11 @@ export const SECTIUNI_CONTRACT = [
         text: "Niciuna dintre părți nu poate cesiona, total sau parțial, drepturile și obligațiile decurgând din prezentul contract către terți fără acordul prealabil, scris și expres al celeilalte părți, cu excepția cesiunii efectuate în cadrul unei reorganizări corporative (fuziune, divizare, transfer de afaceri) a părții cedente, situație în care cesiunea operează cu simpla notificare scrisă transmisă celeilalte părți.",
       },
       {
+        id: "fin-prevalenta",
+        noNum: true,
+        text: "Prezentul contract se completează cu anexele încheiate între părți pentru fiecare proiect sau eveniment în parte. În caz de divergență sau neconcordanță între prevederile prezentului contract-cadru și dispozițiile specifice ale unei anexe, prevederile anexei vor prevala.",
+      },
+      {
         id: "fin-lege",
         noNum: true,
         text: "Prezentul contract este guvernat de legea română. Orice neînțelegere se va soluționa pe cale amiabilă. În caz de eșec al concilierii, competența de soluționare a litigiului aparține instanțelor judecătorești din Municipiul București.",
@@ -429,13 +433,66 @@ export const SECTIUNI_ANEXA = [
         id: "ax-eveniment",
         render: ({ numar, data }) => {
           const ph = "..............................";
+          const obsLoc = String(data._event?.observatiiLocatie || "").trim();
+          const locatieText = data._event?.locatie
+            ? `${data._event.locatie}${obsLoc ? ` (${obsLoc})` : ""}`
+            : (obsLoc || ph);
+          const isSedinta = (data._event?.tip || "").toLowerCase().includes("foto") || data._event?.tip === "sedinta-foto";
+          const prefixCadru = isSedinta ? "ședinței foto" : "evenimentului";
           return (
             <p>
-              <strong>{numar}.</strong> Serviciile vor fi prestate în cadrul
-              evenimentului <strong>{data._event?.scop || ph}</strong> ce se
+              <strong>{numar}.</strong> Serviciile vor fi prestate în cadrul{" "}
+              {prefixCadru} <strong>{data._event?.scop || ph}</strong> ce se
               desfășoară la data de{" "}
               <strong>{data._event?.dataEveniment || ph}</strong>, în{" "}
-              <strong>{data._event?.locatie || ph}</strong>.
+              <strong>{locatieText}</strong>.
+            </p>
+          );
+        },
+      },
+      {
+        id: "ax-durata-specific",
+        render: ({ numar, data }) => {
+          const isSedinta = (data._event?.tip || "").toLowerCase().includes("foto") || data._event?.tip === "sedinta-foto";
+          const ore = String(data._event?.durataOre || "").trim();
+          const tarif = String(data._event?.tarifOrarModificari || "").trim();
+          const moneda = data._budget?.moneda === "EUR" ? "EUR" : (data._event?.monedaTarifOrar || "LEI");
+          const tarifText = tarif ? `${tarif} ${moneda}/oră` : "conform tarifului orar al Furnizorului";
+
+          if (isSedinta) {
+            return (
+              <p>
+                <strong>{numar}.</strong> Ședința foto se va desfășura pe o durată
+                {ore ? <> de <strong>{ore} ore</strong></> : " agreată de părți"}. În cazul în care durata ședinței foto se prelungește din motive ce țin de Beneficiar ori la solicitarea acestuia, timpul suplimentar va fi facturat separat pe bază de cost orar (la tariful de <strong>{tarifText}</strong>), indiferent de numărul de fotografii finale selectate.
+              </p>
+            );
+          } else {
+            return (
+              <p>
+                <strong>{numar}.</strong> Furnizorul va asigura prezența la eveniment
+                {ore ? <> pentru o durată de <strong>{ore} ore</strong></> : " pe întreaga durată stabilită de comun acord"}. Depășirea duratei convenite, la cererea Beneficiarului, se va tarifa suplimentar la tariful de <strong>{tarifText}</strong>. Prestarea serviciilor constă în realizarea de fotografii de documentare a evenimentului, surprinderea atmosferei generale, a momentelor cheie și a oricăror particularități sau puncte de interes indicate de Beneficiar.
+              </p>
+            );
+          }
+        },
+      },
+      {
+        id: "ax-poze-incluse",
+        render: ({ numar, data }) => {
+          const isSedinta = (data._event?.tip || "").toLowerCase().includes("foto") || data._event?.tip === "sedinta-foto";
+          if (!isSedinta) return null; // Clauza este specifică doar ședințelor foto
+
+          const nrPoze = String(data._event?.nrPozeIncluse || "").trim();
+          const pretExtra = String(data._event?.pretPozaExtra || "").trim();
+          const moneda = data._budget?.moneda === "EUR" ? "EUR" : "LEI";
+          const extraText = pretExtra
+            ? `la prețul de ${pretExtra} ${moneda}/fotografie`
+            : "conform ofertei Furnizorului";
+
+          return (
+            <p>
+              <strong>{numar}.</strong> Pachetul contractat include un număr de{" "}
+              <strong>{nrPoze || "......"} fotografii finale</strong>, editate profesional la rezoluție mare. În cazul în care Beneficiarul dorește selectarea și editarea unui număr de fotografii ce depășește pachetul inclus, cadrele suplimentare vor fi facturate separat, <strong>{extraText}</strong>.
             </p>
           );
         },
@@ -445,12 +502,41 @@ export const SECTIUNI_ANEXA = [
         render: ({ numar, data }) => {
           const ph = "..............................";
           const v = data._event?.includeVideo;
+          const isSedinta = (data._event?.tip || "").toLowerCase().includes("foto") || data._event?.tip === "sedinta-foto";
+
+          if (isSedinta) {
+            const dataGalerie = data._event?.dataPredare || ph;
+            const dataLimitaSelectie = data._event?.dataLimitaSelectie || ph;
+            const dataLivrareFinala = data._event?.dataLivrareFinala || ph;
+
+            return (
+              <>
+                <p>
+                  <strong>{numar}.</strong> Predarea materialelor în cadrul ședinței foto se desfășoară în următoarele etape:
+                </p>
+                <ul>
+                  <li>
+                    <strong>a)</strong> Furnizorul pune la dispoziția Beneficiarului galeria foto pentru selecție până la data de <strong>{dataGalerie}</strong>;
+                  </li>
+                  <li>
+                    <strong>b)</strong> Beneficiarul are obligația de a efectua și comunica selecția fotografiilor dorite până cel târziu la data de <strong>{dataLimitaSelectie}</strong> (în termen de maximum 30 de zile calendaristice de la data prevăzută la lit. a). În cazul în care Beneficiarul nu transmite selecția în interiorul acestui termen, proiectul se consideră finalizat de plin drept, serviciile Furnizorului se consideră integral și corespunzător prestate prin punerea la dispoziție a materialului brut, Beneficiarul este decăzut din dreptul de a mai solicita editarea fotografiilor, iar contravaloarea serviciilor rămâne integral datorată Furnizorului, fără drept de restituire;
+                  </li>
+                  <li>
+                    <strong>c)</strong> Furnizorul editează și livrează materialul final în termen de <strong>10 zile lucrătoare</strong> de la data primirii selecției complete din partea Beneficiarului, dar nu mai târziu de data de <strong>{dataLivrareFinala}</strong> (raportat la respectarea de către Beneficiar a termenului limită de la lit. b), condiționat de achitarea integrală a facturilor emise conform clauzelor de plată.
+                  </li>
+                </ul>
+              </>
+            );
+          }
+
           return (
             <p>
               <strong>{numar}.</strong> Furnizorul se obligă să predea
               Beneficiarului imaginile{v ? " și materialele video" : ""} în
               forma finală pe suport digital la rezoluție mare, până la data de{" "}
-              <strong>{data._event?.dataPredare || ph}</strong>.
+              <strong>{data._event?.dataPredare || ph}</strong>, condiționat de
+              achitarea integrală a contravalorii serviciilor conform clauzelor
+              de plată.
             </p>
           );
         },
@@ -464,7 +550,7 @@ export const SECTIUNI_ANEXA = [
               <strong>{numar}.</strong> Furnizorul are obligația de a păstra
               imaginile{v ? " și materialele video" : ""} în forma finală pe
               suport digital la rezoluție mare, timp de{" "}
-              <strong>90 zile calendaristice</strong> de la data predării către
+              <strong>30 de zile calendaristice</strong> de la data predării către
               Beneficiar. După expirarea acestui termen, Furnizorul nu mai
               răspunde pentru indisponibilitatea, pierderea sau distrugerea
               materialelor, Beneficiarul având obligația de a-și constitui
@@ -474,13 +560,50 @@ export const SECTIUNI_ANEXA = [
         },
       },
       {
+        id: "ax-feedback",
+        render: ({ numar, data }) => {
+          const tarif = String(data._event?.tarifOrarModificari || "").trim();
+          const moneda = data._budget?.moneda === "EUR" ? "EUR" : (data._event?.monedaTarifOrar || "LEI");
+          return (
+            <p>
+              <strong>{numar}.</strong> Beneficiarul are la dispoziție un termen
+              de <strong>7 zile calendaristice</strong> de la data transmiterii
+              materialului final de către Furnizor pentru a confirma acceptarea
+              acestuia ori pentru a comunica eventuale observații sau solicitări
+              de modificare. În cazul în care, la expirarea acestui termen,
+              Beneficiarul nu transmite niciun răspuns, materialul se consideră
+              acceptat tacit în forma livrată. Materialul final poate fi
+              modificat <strong>o singură dată</strong> fără costuri
+              suplimentare, în limita cerințelor agreate inițial; orice
+              solicitări suplimentare sau ulterioare de modificare vor fi
+              tarifate separat,{" "}
+              {tarif ? (
+                <>
+                  la tariful de{" "}
+                  <strong>
+                    {tarif} {moneda}/oră
+                  </strong>
+                </>
+              ) : (
+                <>
+                  pe bază de <strong>cost orar</strong>, conform tarifului
+                  comunicat de Furnizor
+                </>
+              )}
+              .
+            </p>
+          );
+        },
+      },
+      {
         id: "ax-valoare",
         render: ({ numar, data }) => {
           const v = data._event?.includeVideo;
+          const moneda = data._budget?.moneda === "EUR" ? "EUR" : "LEI";
           return (
             <p>
               <strong>{numar}.</strong> Valoarea totală a serviciilor este de{" "}
-              <strong>{data._budget?.valoareServicii || "......"} LEI</strong>,
+              <strong>{data._budget?.valoareServicii || "......"} {moneda}</strong>,
               ce presupune valoarea serviciilor profesionale prestate în
               locație, prelucrarea digitală de baza a imaginilor
               {v ? " și a materialelor video" : ""} și costurile privind
@@ -493,6 +616,7 @@ export const SECTIUNI_ANEXA = [
         id: "ax-cheltuieli",
         render: ({ numar, data }) => {
           const b = data._budget || {};
+          const moneda = b.moneda === "EUR" ? "EUR" : "LEI";
           const total =
             (Number(b.transport) || 0) +
             (Number(b.diurna) || 0) +
@@ -511,24 +635,24 @@ export const SECTIUNI_ANEXA = [
                 {Number(b.transport) > 0 && (
                   <li>
                     cheltuieli de transport până la suma de{" "}
-                    <strong>{b.transport} LEI</strong>;
+                    <strong>{b.transport} {moneda}</strong>;
                   </li>
                 )}
                 {Number(b.diurna) > 0 && (
                   <li>
-                    diurna <strong>{b.diurna} LEI</strong>;
+                    diurna <strong>{b.diurna} {moneda}</strong>;
                   </li>
                 )}
                 {Number(b.cazare) > 0 && (
                   <li>
                     cheltuieli pentru cazare până la suma de{" "}
-                    <strong>{b.cazare} LEI</strong>;
+                    <strong>{b.cazare} {moneda}</strong>;
                   </li>
                 )}
                 {Number(b.alteCheltuieli) > 0 && (
                   <li>
                     alte cheltuieli precum:{" "}
-                    <strong>{b.alteCheltuieli} LEI</strong>.
+                    <strong>{b.alteCheltuieli} {moneda}</strong>.
                   </li>
                 )}
               </ul>
@@ -549,16 +673,68 @@ export const SECTIUNI_ANEXA = [
       },
       {
         id: "ax-plata",
-        render: ({ numar, data }) => (
-          <p>
-            <strong>{numar}.</strong> Plata se va face în lei, pe baza facturii
-            fiscale emise de către Furnizor, în termen de{" "}
-            <strong>
-              {data._event?.zileIncasare || "10"} zile calendaristice
-            </strong>{" "}
-            de la primirea facturii, în contul indicat de Furnizor.
-          </p>
-        ),
+        render: ({ numar, data }) => {
+          const b = data._budget || {};
+          const isEur = b.moneda === "EUR";
+          const moneda = isEur ? "EUR" : "LEI";
+          const zile = data._event?.zileIncasare || "10";
+          const mentiuneCurs = isEur
+            ? " (plata se va face în lei, la cursul de schimb oficial al BNR valabil în ziua emiterii facturii)"
+            : "";
+
+          const areAvans = b.tipPlata === "avans" || b.tipPlata === undefined || b.tipPlata === null; // default avans
+          const valServicii = Number(b.valoareServicii) || 0;
+          const procentAvans = Number(b.procentAvans) || (b.procentAvans === "0" ? 0 : 30);
+          const sumaAvans = b.sumaAvans !== undefined && b.sumaAvans !== ""
+            ? Number(b.sumaAvans)
+            : Math.round((valServicii * procentAvans) / 100);
+
+          const totalGeneral = (Number(b.valoareServicii) || 0) +
+            (Number(b.transport) || 0) +
+            (Number(b.diurna) || 0) +
+            (Number(b.cazare) || 0) +
+            (Number(b.alteCheltuieli) || 0);
+
+          const sumaRest = Math.max(0, totalGeneral - sumaAvans);
+
+          if (areAvans && sumaAvans > 0) {
+            return (
+              <>
+                <p>
+                  <strong>{numar}.</strong> Condițiile de plată, rezervare și anulare pentru prezentul proiect sunt stabilite prin derogare și cu prioritate față de orice alte termene generale din contractul-cadru, după cum urmează:
+                </p>
+                <ul>
+                  <li>
+                    <strong>a)</strong> Pentru rezervarea fermă a datei de desfășurare a proiectului/evenimentului, Beneficiarul achită un avans de <strong>{procentAvans}%</strong> calculat exclusiv din valoarea serviciilor profesionale (fără cheltuieli logistice), respectiv suma de <strong>{sumaAvans} {moneda}</strong>{mentiuneCurs}, în termen de <strong>3 zile calendaristice</strong> de la data semnării contractului și a prezentei anexe. Rezervarea datei în calendarul Furnizorului este confirmată și garantată doar după achitarea integrală a acestui avans;
+                  </li>
+                  <li>
+                    <strong>b)</strong> Diferența rămasă de plată din valoarea totală a serviciilor și cheltuielilor logistice, în cuantum de <strong>{sumaRest} {moneda}</strong>{mentiuneCurs}, se achită pe baza facturii fiscale emise de Furnizor după prestarea serviciilor în ziua desfășurării proiectului, în termen de <strong>{zile} zile calendaristice</strong> de la data primirii facturii, în contul indicat de Furnizor. Livrarea materialelor finale editate pe suport digital este condiționată de achitarea integrală a tuturor facturilor emise de către Furnizor;
+                  </li>
+                  <li>
+                    <strong>c)</strong> Suma achitată cu titlu de avans are natura unei despăgubiri forfetare / arvune confirmatorii pentru blocarea datei și <strong>nu se restituie</strong> în situația în care Beneficiarul renunță la servicii, anulează sau solicită reprogramarea evenimentului, cu excepția cazului de forță majoră dovedit în condițiile legii.
+                  </li>
+                </ul>
+              </>
+            );
+          }
+
+          // Varianta FĂRĂ AVANS (plată integrală după proiect + 25% penalitate la anulare)
+          return (
+            <>
+              <p>
+                <strong>{numar}.</strong> Condițiile de plată și anulare pentru prezentul proiect sunt stabilite prin derogare și cu prioritate față de orice alte termene generale din contractul-cadru, după cum urmează:
+              </p>
+              <ul>
+                <li>
+                  <strong>a)</strong> Nu se percepe avans la semnarea contractului. Valoarea totală a serviciilor și cheltuielilor se achită pe baza facturii fiscale emise de către Furnizor după prestarea serviciilor în ziua desfășurării proiectului, în termen de <strong>{zile} zile calendaristice</strong> de la data primirii facturii, în contul indicat de Furnizor{mentiuneCurs}. Livrarea materialelor finale editate pe suport digital este condiționată de achitarea integrală a facturii emise;
+                </li>
+                <li>
+                  <strong>b)</strong> În considerarea blocării disponibilității în calendarul Furnizorului, în cazul în care Beneficiarul renunță la servicii, anulează evenimentul/proiectul ori împiedică prestarea serviciilor din motive ce nu țin de culpa Furnizorului, indiferent de momentul notificării anulării, Furnizorul este îndreptățit să factureze și să perceapă o despăgubire forfetară (clauză penală) în cuantum de <strong>25% din valoarea serviciilor profesionale contractate</strong> (respectiv <strong>{Math.round(valServicii * 0.25)} {moneda}</strong>{mentiuneCurs}).
+                </li>
+              </ul>
+            </>
+          );
+        },
       },
     ],
   },

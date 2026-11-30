@@ -4,11 +4,11 @@ import Contract from "./FluxContract/Contract";
 import Anexa from "./FluxContract/Anexa";
 import Icon from "./shared/Icon";
 import {
+  addDays,
   addMonths,
   bankFromIban,
   exportJSON,
   fetchAnaf,
-  fetchBnrRate,
   findClientByCui,
   getNextContractNumber,
   peekNextContractNumber,
@@ -84,18 +84,28 @@ const emptyClient = () => ({
   banca: "",
 });
 const emptyEvent = () => ({
-  tip: "",
+  tip: "Ședință foto",
   scop: "",
   numarAnexa: "",
   dataEmitere: "",
   dataEveniment: "",
   locatie: "",
+  observatiiLocatie: "",
+  durataOre: "",
+  nrPozeIncluse: "",
+  pretPozaExtra: "",
   zilePredare: "30",
   zileIncasare: "10",
+  tarifOrarModificari: "",
+  monedaTarifOrar: "LEI",
   observatii: "",
   includeVideo: false,
 });
 const emptyBudget = () => ({
+  moneda: "LEI",
+  tipPlata: "avans", // "avans" | "fara_avans"
+  procentAvans: "30",
+  sumaAvans: "",
   valoareServicii: "",
   transport: "",
   diurna: "",
@@ -138,6 +148,17 @@ const addBusinessDaysDmy = (dmy, n) => {
 const calcDataPredare = (dataEveniment, zilePredare) => {
   if (!isValidDmy(dataEveniment) || !zilePredare) return "";
   return addBusinessDaysDmy(dataEveniment, zilePredare);
+};
+
+const calcDataLimitaSelectie = (dataPredareGalerie) => {
+  if (!isValidDmy(dataPredareGalerie)) return "";
+  return addDays(dataPredareGalerie, 30);
+};
+
+const calcDataLivrareFinala = (dataPredareGalerie) => {
+  const limitaSelectie = calcDataLimitaSelectie(dataPredareGalerie);
+  if (!limitaSelectie) return "";
+  return addBusinessDaysDmy(limitaSelectie, 10);
 };
 
 const calcTermenIncasare = (dataEveniment, zilePredare, zileIncasare) => {
@@ -196,13 +217,6 @@ function App() {
     reloadBeneficiariV2();
   }, []);
   const [search, setSearch] = useState("");
-  const [bnrConv, setBnrConv] = useState({
-    currency: "EUR",
-    rate: null,
-    date: "",
-    loading: false,
-    error: "",
-  });
 
   useEffect(() => {
     saveLocal({ clientData, anexe });
@@ -1563,6 +1577,18 @@ function App() {
               dataPredare: calcDataPredare(
                 a.eventData.dataEveniment,
                 a.eventData.zilePredare,
+              ),
+              dataLimitaSelectie: calcDataLimitaSelectie(
+                calcDataPredare(
+                  a.eventData.dataEveniment,
+                  a.eventData.zilePredare,
+                ),
+              ),
+              dataLivrareFinala: calcDataLivrareFinala(
+                calcDataPredare(
+                  a.eventData.dataEveniment,
+                  a.eventData.zilePredare,
+                ),
               ),
               termenIncasare: calcTermenIncasare(
                 a.eventData.dataEveniment,
@@ -3003,22 +3029,43 @@ function App() {
                     </div>
 
                     <div style={{ marginBottom: 14 }}>
-                      <div className="field">
-                        <label>
-                          Scop / nume eveniment <span className="req">●</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={currentAnexa.eventData.scop}
-                          onChange={(e) =>
-                            updateAnexa(
-                              anexaIdx,
-                              "eventData",
-                              "scop",
-                              e.target.value,
-                            )
-                          }
-                        />
+                      <div style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: 12 }}>
+                        <div className="field">
+                          <label>Tip proiect</label>
+                          <select
+                            value={currentAnexa.eventData.tip || "Ședință foto"}
+                            onChange={(e) =>
+                              updateAnexa(
+                                anexaIdx,
+                                "eventData",
+                                "tip",
+                                e.target.value,
+                              )
+                            }
+                          >
+                            <option value="Ședință foto">Ședință foto</option>
+                            <option value="Eveniment">Eveniment</option>
+                          </select>
+                        </div>
+
+                        <div className="field">
+                          <label>
+                            Scop / denumire proiect <span className="req">●</span>
+                          </label>
+                          <input
+                            type="text"
+                            placeholder={currentAnexa.eventData.tip === "Eveniment" ? "ex: Conferință anuală / Lansare / Nuntă" : "ex: Lookbook vară / Portret / Produs"}
+                            value={currentAnexa.eventData.scop}
+                            onChange={(e) =>
+                              updateAnexa(
+                                anexaIdx,
+                                "eventData",
+                                "scop",
+                                e.target.value,
+                              )
+                            }
+                          />
+                        </div>
                       </div>
                       <label
                         style={{
@@ -3060,7 +3107,7 @@ function App() {
                       )}
 
                       <div
-                        className="field col-span-2"
+                        className="field"
                         style={{ position: "relative" }}
                       >
                         <label>
@@ -3068,6 +3115,7 @@ function App() {
                         </label>
                         <input
                           type="text"
+                          placeholder="Oraș / Județ"
                           value={currentAnexa.eventData.locatie}
                           onChange={(e) =>
                             onLocationChange(anexaIdx, e.target.value)
@@ -3101,7 +3149,108 @@ function App() {
                       </div>
 
                       <div className="field">
-                        <label>Zile până la predare</label>
+                        <label>Observații locație</label>
+                        <input
+                          type="text"
+                          placeholder="ex: Hotel X, Sala Y / adresă"
+                          value={currentAnexa.eventData.observatiiLocatie || ""}
+                          onChange={(e) =>
+                            updateAnexa(
+                              anexaIdx,
+                              "eventData",
+                              "observatiiLocatie",
+                              e.target.value,
+                            )
+                          }
+                        />
+                      </div>
+
+                      {/* Câmpuri specifice în funcție de Tip proiect */}
+                      {((currentAnexa.eventData.tip || "").toLowerCase().includes("foto") || currentAnexa.eventData.tip === "sedinta-foto") ? (
+                        <>
+                          <div className="field">
+                            <label>Durată ședință (ore)</label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.5"
+                              placeholder="ex: 2"
+                              value={currentAnexa.eventData.durataOre || ""}
+                              onChange={(e) =>
+                                updateAnexa(
+                                  anexaIdx,
+                                  "eventData",
+                                  "durataOre",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </div>
+
+                          <div className="field">
+                            <label>Nr. fotografii incluse</label>
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="ex: 20"
+                              value={currentAnexa.eventData.nrPozeIncluse || ""}
+                              onChange={(e) =>
+                                updateAnexa(
+                                  anexaIdx,
+                                  "eventData",
+                                  "nrPozeIncluse",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </div>
+
+                          <div className="field">
+                            <label>Preț poză extra ({(currentAnexa.budgetData?.moneda === "EUR" ? "EUR" : "LEI")}/foto, opțional)</label>
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="ex: 25 (gol = conf. ofertă)"
+                              value={currentAnexa.eventData.pretPozaExtra || ""}
+                              onChange={(e) =>
+                                updateAnexa(
+                                  anexaIdx,
+                                  "eventData",
+                                  "pretPozaExtra",
+                                  e.target.value,
+                                )
+                              }
+                            />
+                          </div>
+                        </>
+                      ) : (
+                        <div className="field col-span-3">
+                          <label>Durată prezență la eveniment (ore)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.5"
+                            placeholder="ex: 8 (ore asigurate la eveniment)"
+                            value={currentAnexa.eventData.durataOre || ""}
+                            onChange={(e) =>
+                              updateAnexa(
+                                anexaIdx,
+                                "eventData",
+                                "durataOre",
+                                e.target.value,
+                              )
+                            }
+                            style={{ maxWidth: 260 }}
+                          />
+                        </div>
+                      )}
+
+                      <div className="field">
+                        <label>
+                          {((currentAnexa.eventData.tip || "").toLowerCase().includes("foto") || currentAnexa.eventData.tip === "sedinta-foto")
+                            ? "Zile predare galerie brută"
+                            : "Zile până la predare"}
+                        </label>
                         <input
                           type="number"
                           value={currentAnexa.eventData.zilePredare}
@@ -3117,7 +3266,11 @@ function App() {
                       </div>
 
                       <div className="field col-span-2">
-                        <label>Data predare (calculat)</label>
+                        <label>
+                          {((currentAnexa.eventData.tip || "").toLowerCase().includes("foto") || currentAnexa.eventData.tip === "sedinta-foto")
+                            ? "Data predare galerie selecție (calculat)"
+                            : "Data predare (calculat)"}
+                        </label>
                         <input
                           type="text"
                           readOnly
@@ -3134,6 +3287,50 @@ function App() {
                         />
                       </div>
 
+                      {((currentAnexa.eventData.tip || "").toLowerCase().includes("foto") || currentAnexa.eventData.tip === "sedinta-foto") && (
+                        <>
+                          <div className="field">
+                            <label>Data limită selecție client (30 zile)</label>
+                            <input
+                              type="text"
+                              readOnly
+                              value={
+                                calcDataLimitaSelectie(
+                                  calcDataPredare(
+                                    currentAnexa.eventData.dataEveniment,
+                                    currentAnexa.eventData.zilePredare,
+                                  ),
+                                ) || "—"
+                              }
+                              style={{
+                                background: "#efeae0",
+                                color: "var(--ink-2)",
+                              }}
+                            />
+                          </div>
+
+                          <div className="field col-span-2">
+                            <label>Data livrare finală (calculat, 10 zile luc.)</label>
+                            <input
+                              type="text"
+                              readOnly
+                              value={
+                                calcDataLivrareFinala(
+                                  calcDataPredare(
+                                    currentAnexa.eventData.dataEveniment,
+                                    currentAnexa.eventData.zilePredare,
+                                  ),
+                                ) || "—"
+                              }
+                              style={{
+                                background: "#efeae0",
+                                color: "var(--ink-2)",
+                              }}
+                            />
+                          </div>
+                        </>
+                      )}
+
                       <div className="field">
                         <label>Zile calendaristice încasare</label>
                         <input
@@ -3148,6 +3345,30 @@ function App() {
                             )
                           }
                         />
+                      </div>
+
+                      <div className="field col-span-2">
+                        <label>Tarif orar modificări suplimentare (opțional)</label>
+                        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                          <input
+                            type="number"
+                            min="0"
+                            placeholder="ex: 150 (gol = tarif comunicat)"
+                            value={currentAnexa.eventData.tarifOrarModificari || ""}
+                            onChange={(e) =>
+                              updateAnexa(
+                                anexaIdx,
+                                "eventData",
+                                "tarifOrarModificari",
+                                e.target.value,
+                              )
+                            }
+                            style={{ width: 140, flexShrink: 0 }}
+                          />
+                          <span style={{ minWidth: 100, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>
+                            {currentAnexa.budgetData?.moneda === "EUR" ? "EUR / oră" : "LEI / oră"}
+                          </span>
+                        </div>
                       </div>
 
                       <div className="field col-span-3">
@@ -3173,115 +3394,34 @@ function App() {
                       <span className="idx">03 · A{anexaIdx + 1}</span>
                       <h2>Buget</h2>
                       <span className="helper">
-                        Sumele se introduc în LEI, fără TVA.
+                        Sumele se introduc în {currentAnexa.budgetData?.moneda === "EUR" ? "EUR" : "LEI"}, fără TVA.
                       </span>
                     </div>
 
-                    <div className="bnr-conv">
-                      <div className="field" style={{ minWidth: 90 }}>
-                        <label>Monedă sursă</label>
-                        <select
-                          value={bnrConv.currency}
-                          onChange={(e) =>
-                            setBnrConv((s) => ({
-                              ...s,
-                              currency: e.target.value,
-                              rate: null,
-                              error: "",
-                            }))
-                          }
-                        >
-                          {["RON", "EUR", "USD", "GBP", "CHF"].map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
+                    <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 16, padding: "10px 14px", background: "var(--accent-soft)", borderRadius: 6, border: "1px solid var(--line)" }}>
+                      <label style={{ fontWeight: 600, fontSize: 13, color: "var(--ink)", margin: 0 }}>
+                        Monedă contractare anexă:
+                      </label>
+                      <div style={{ display: "flex", gap: 12 }}>
+                        {[
+                          { val: "LEI", label: "LEI (plată în lei)" },
+                          { val: "EUR", label: "EUR (plată în lei la curs BNR din ziua facturării)" },
+                        ].map((m) => (
+                          <label key={m.val} style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: 500, margin: 0 }}>
+                            <input
+                              type="radio"
+                              name={`moneda-anexa-${anexaIdx}`}
+                              value={m.val}
+                              checked={(currentAnexa.budgetData?.moneda || "LEI") === m.val}
+                              onChange={(e) => {
+                                updateAnexa(anexaIdx, "budgetData", "moneda", e.target.value);
+                                updateAnexa(anexaIdx, "eventData", "monedaTarifOrar", e.target.value);
+                              }}
+                            />
+                            {m.label}
+                          </label>
+                        ))}
                       </div>
-                      <button
-                        type="button"
-                        className="btn"
-                        disabled={bnrConv.loading}
-                        onClick={async () => {
-                          const refDate =
-                            currentAnexa.eventData.dataEveniment &&
-                            isValidDmy(currentAnexa.eventData.dataEveniment)
-                              ? currentAnexa.eventData.dataEveniment
-                              : clientData.dataContract;
-                          setBnrConv((s) => ({
-                            ...s,
-                            loading: true,
-                            error: "",
-                          }));
-                          try {
-                            const r = await fetchBnrRate(
-                              bnrConv.currency,
-                              refDate,
-                            );
-                            setBnrConv((s) => ({
-                              ...s,
-                              loading: false,
-                              rate: r.rate,
-                              date: r.date,
-                            }));
-                          } catch (e) {
-                            setBnrConv((s) => ({
-                              ...s,
-                              loading: false,
-                              error: e.message,
-                            }));
-                          }
-                        }}
-                      >
-                        {bnrConv.loading ? "..." : `Adu curs BNR`}
-                      </button>
-                      {bnrConv.rate && (
-                        <>
-                          <span className="bnr-rate">
-                            1 {bnrConv.currency} ={" "}
-                            <strong>{bnrConv.rate.toFixed(4)}</strong> RON
-                            <span className="bnr-date"> · {bnrConv.date}</span>
-                          </span>
-                          <button
-                            type="button"
-                            className="btn"
-                            onClick={async () => {
-                              if (
-                                !(await confirm(
-                                  `Multiplici toate valorile bugetului cu ${bnrConv.rate.toFixed(4)}?`,
-                                ))
-                              )
-                                return;
-                              const fields = [
-                                "valoareServicii",
-                                "transport",
-                                "diurna",
-                                "cazare",
-                                "alteCheltuieli",
-                              ];
-                              setAnexe((prev) =>
-                                prev.map((a, i) => {
-                                  if (i !== anexaIdx) return a;
-                                  const nb = { ...a.budgetData };
-                                  fields.forEach((f) => {
-                                    const v = Number(nb[f]);
-                                    if (v)
-                                      nb[f] = String(
-                                        Math.round(v * bnrConv.rate),
-                                      );
-                                  });
-                                  return { ...a, budgetData: nb };
-                                }),
-                              );
-                            }}
-                          >
-                            Aplică × curs
-                          </button>
-                        </>
-                      )}
-                      {bnrConv.error && (
-                        <span className="bnr-error">{bnrConv.error}</span>
-                      )}
                     </div>
 
                     <div className="grid-2">
@@ -3303,14 +3443,20 @@ function App() {
                           <input
                             type="number"
                             value={currentAnexa.budgetData[name]}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              const val = e.target.value;
                               updateAnexa(
                                 anexaIdx,
                                 "budgetData",
                                 name,
-                                e.target.value,
-                              )
-                            }
+                                val,
+                              );
+                              if (name === "valoareServicii") {
+                                const proc = Number(currentAnexa.budgetData?.procentAvans) || 30;
+                                const calculated = val ? String(Math.round((Number(val) * proc) / 100)) : "";
+                                updateAnexa(anexaIdx, "budgetData", "sumaAvans", calculated);
+                              }
+                            }}
                             style={{
                               fontFamily: "Geist Mono, monospace",
                               textAlign: "right",
@@ -3318,6 +3464,93 @@ function App() {
                           />
                         </div>
                       ))}
+                    </div>
+
+                    {/* MODALITATE PLATĂ: AVANS VS. FĂRĂ AVANS */}
+                    <div style={{ marginTop: 18, padding: "14px 16px", background: "var(--card-bg, #fbfbfa)", borderRadius: 8, border: "1px solid var(--line)" }}>
+                      <div style={{ fontWeight: 600, fontSize: 13, color: "var(--ink)", marginBottom: 10 }}>
+                        Condiții de plată & rezervare dată
+                      </div>
+
+                      <div style={{ display: "flex", gap: 18, flexWrap: "wrap", marginBottom: 12 }}>
+                        <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
+                          <input
+                            type="radio"
+                            name={`tip-plata-${anexaIdx}`}
+                            value="avans"
+                            checked={(currentAnexa.budgetData?.tipPlata || "avans") === "avans"}
+                            onChange={() => {
+                              updateAnexa(anexaIdx, "budgetData", "tipPlata", "avans");
+                              const valServ = Number(currentAnexa.budgetData?.valoareServicii) || 0;
+                              const proc = Number(currentAnexa.budgetData?.procentAvans) || 30;
+                              const calcAvans = valServ ? String(Math.round((valServ * proc) / 100)) : "";
+                              updateAnexa(anexaIdx, "budgetData", "sumaAvans", calcAvans);
+                            }}
+                          />
+                          Cu avans la semnare (rezervare confirmată după achitarea avansului)
+                        </label>
+                        <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
+                          <input
+                            type="radio"
+                            name={`tip-plata-${anexaIdx}`}
+                            value="fara_avans"
+                            checked={currentAnexa.budgetData?.tipPlata === "fara_avans"}
+                            onChange={() => updateAnexa(anexaIdx, "budgetData", "tipPlata", "fara_avans")}
+                          />
+                          Fără avans (plată integrală după proiect + 25% penalitate la renunțare)
+                        </label>
+                      </div>
+
+                      {(currentAnexa.budgetData?.tipPlata || "avans") === "avans" ? (
+                        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", background: "var(--accent-soft)", padding: "10px 14px", borderRadius: 6 }}>
+                          <div className="field" style={{ minWidth: 100, margin: 0 }}>
+                            <label style={{ fontSize: 12, marginBottom: 4 }}>Procent avans</label>
+                            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                              <input
+                                type="number"
+                                min="1"
+                                max="100"
+                                value={currentAnexa.budgetData?.procentAvans ?? "30"}
+                                onChange={(e) => {
+                                  const p = e.target.value;
+                                  updateAnexa(anexaIdx, "budgetData", "procentAvans", p);
+                                  const valServ = Number(currentAnexa.budgetData?.valoareServicii) || 0;
+                                  if (valServ && p) {
+                                    updateAnexa(anexaIdx, "budgetData", "sumaAvans", String(Math.round((valServ * Number(p)) / 100)));
+                                  }
+                                }}
+                                style={{ width: 65, textAlign: "right" }}
+                              />
+                              <span style={{ fontSize: 13, fontWeight: 600 }}>%</span>
+                            </div>
+                          </div>
+
+                          <div className="field" style={{ minWidth: 130, margin: 0 }}>
+                            <label style={{ fontSize: 12, marginBottom: 4 }}>
+                              Sumă avans ({currentAnexa.budgetData?.moneda === "EUR" ? "EUR" : "LEI"})
+                            </label>
+                            <input
+                              type="number"
+                              value={
+                                currentAnexa.budgetData?.sumaAvans !== undefined && currentAnexa.budgetData?.sumaAvans !== ""
+                                  ? currentAnexa.budgetData?.sumaAvans
+                                  : Math.round(((Number(currentAnexa.budgetData?.valoareServicii) || 0) * (Number(currentAnexa.budgetData?.procentAvans) || 30)) / 100) || ""
+                              }
+                              onChange={(e) => updateAnexa(anexaIdx, "budgetData", "sumaAvans", e.target.value)}
+                              placeholder="calculat automat"
+                              style={{ width: 120, textAlign: "right", fontFamily: "Geist Mono, monospace" }}
+                            />
+                          </div>
+
+                          <div style={{ fontSize: 12, color: "var(--ink-2)", flex: 1, minWidth: 200, lineHeight: 1.4 }}>
+                            Calculat din valoarea serviciilor (fără transport/cazare). Se achită în <strong>3 zile</strong> de la semnare pentru confirmarea rezervării datei.
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: 12, color: "var(--ink-2)", background: "var(--accent-soft)", padding: "10px 14px", borderRadius: 6, lineHeight: 1.4 }}>
+                          Factura se emite după prestarea serviciilor în ziua desfășurării proiectului, cu scadență la 10 zile. La anulare/renunțare din culpa Beneficiarului se facturează <strong>25% clauză penală</strong> din valoarea serviciilor ({Math.round((Number(currentAnexa.budgetData?.valoareServicii) || 0) * 0.25)} {currentAnexa.budgetData?.moneda === "EUR" ? "EUR" : "LEI"}).
+                        </div>
+                      )}
                     </div>
 
                     <div className="total-box">
@@ -3340,7 +3573,7 @@ function App() {
                             fontFamily: "Geist Mono, monospace",
                           }}
                         >
-                          LEI
+                          {currentAnexa.budgetData?.moneda === "EUR" ? "EUR" : "LEI"}
                         </span>
                       </h3>
                     </div>
