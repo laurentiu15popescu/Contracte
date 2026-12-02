@@ -1,7 +1,7 @@
 import { db as fdb } from "./firebase";
 import {
   collection, getDocs, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-  query, where, onSnapshot, writeBatch, serverTimestamp,
+  query, where, onSnapshot, writeBatch, serverTimestamp, runTransaction,
 } from "firebase/firestore";
 import { CURRENT_TEMPLATE_VERSION } from "./templateVersion";
 
@@ -378,6 +378,104 @@ export const saveContractV2 = async ({ clientData, anexe }) => {
     try { await recomputeBeneficiarAggregates(cui); } catch (e) { console.warn("beneficiari agg:", e); }
   }
   return nr;
+};
+
+// Number assignment and contract write are atomic. Existing numbers are kept immutable.
+export const saveContractV2Atomic = async ({ clientData, anexe, existingNumber = null }) => {
+  const requestedNr = fsId(clientData?.numarContract);
+  if (requestedNr && !/^\d+$/.test(requestedNr)) {
+    throw new Error("Numarul contractului trebuie sa fie un numar intreg pozitiv.");
+  }
+  if (requestedNr && Number(requestedNr) < 1) {
+    throw new Error("Numarul contractului trebuie sa fie mai mare decat 0.");
+  }
+
+  const counterRef = doc(fdb, "config", "contractNumbering");
+  const existingContracts = await getDocs(collection(fdb, "contracte"));
+  const existingMax = existingContracts.docs.reduce((max, contractDoc) => {
+    const value = Number(contractDoc.data()?.numarContract || contractDoc.id);
+    return Number.isInteger(value) && value > max ? value : max;
+  }, 0);
+
+  const now = new Date().toISOString();
+  const total = (anexe || []).reduce((s, a) => s + sumBudget(a.budgetData), 0);
+  const totalIncasat = (anexe || []).reduce(
+    (s, a) => s + (a.incasata ? (Number(a.sumaIncasata) || sumBudget(a.budgetData)) : 0),
+    0,
+  );
+  const cui = fsId(clientData?.cui);
+  const numeBeneficiar = clientData?.numeBeneficiar || "";
+
+  const result = await runTransaction(fdb, async (transaction) => {
+    const counterSnap = await transaction.get(counterRef);
+    const storedLast = Number(counterSnap.data()?.lastNumber || 0);
+    const lastNumber = Number.isInteger(storedLast) && storedLast > 0
+      ? Math.max(storedLast, existingMax)
+      : existingMax;
+    const nr = requestedNr || String(lastNumber + 1);
+    const contractRef = doc(fdb, "contracte", nr);
+    const prevSnap = await transaction.get(contractRef);
+    const prev = prevSnap.exists() ? prevSnap.data() : null;
+    const isAllowedUpdate = prevSnap.exists() && String(existingNumber || "") === nr;
+    if (prevSnap.exists() && !isAllowedUpdate) {
+      const error = new Error(`Exista deja un contract cu numarul ${nr}.`);
+      error.code = "contract-number-exists";
+      throw error;
+    }
+
+    const oldAnexeSnap = await transaction.get(collection(fdb, "contracte", nr, "anexe"));
+    const savedClientData = { ...clientData, numarContract: nr };
+    transaction.set(contractRef, {
+      numarContract: nr,
+      dataContract: savedClientData?.dataContract || "",
+      cui,
+      numeBeneficiar,
+      numeBeneficiarLower: lower(numeBeneficiar),
+      total,
+      totalIncasat,
+      totalDatorat: Math.max(0, total - totalIncasat),
+      nrAnexe: (anexe || []).length,
+      clientData: savedClientData,
+      status: prev?.status || "draft",
+      dataTrimisLaSemnat: prev?.dataTrimisLaSemnat || null,
+      dataSemnare: prev?.dataSemnare || null,
+      createdAt: prev?.createdAt || now,
+      updatedAt: now,
+      deleted: prev?.deleted || false,
+      templateVersion: prev?.templateVersion || savedClientData?.templateVersion || null,
+    });
+
+    const keepIds = new Set((anexe || []).map((_, i) => `A${i + 1}`));
+    oldAnexeSnap.docs.forEach((oldAnexa) => {
+      if (!keepIds.has(oldAnexa.id)) transaction.delete(oldAnexa.ref);
+    });
+    (anexe || []).forEach((a, i) => {
+      const sumaServicii = sumBudget(a.budgetData);
+      transaction.set(doc(fdb, "contracte", nr, "anexe", `A${i + 1}`), {
+        anexaIndex: i + 1,
+        eventData: a.eventData || {},
+        budgetData: a.budgetData || {},
+        sumaServicii,
+        incasata: !!a.incasata,
+        dataIncasare: a.dataIncasare || null,
+        sumaIncasata: Number(a.sumaIncasata) || (a.incasata ? sumaServicii : 0),
+        nrFactura: a.nrFactura || "",
+        dataFactura: a.dataFactura || "",
+        updatedAt: now,
+      });
+    });
+
+    const nextLast = Math.max(lastNumber, Number(nr));
+    if (!counterSnap.exists() || nextLast !== storedLast) {
+      transaction.set(counterRef, { lastNumber: nextLast, updatedAt: serverTimestamp() }, { merge: true });
+    }
+    return { nr, clientData: savedClientData };
+  });
+
+  if (cui) {
+    try { await recomputeBeneficiarAggregates(cui); } catch (e) { console.warn("beneficiari agg:", e); }
+  }
+  return result;
 };
 
 export const setContractFlowDateV2 = async (nr, field, value) => {

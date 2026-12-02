@@ -10,9 +10,6 @@ import {
   exportJSON,
   fetchAnaf,
   findClientByCui,
-  getNextContractNumber,
-  peekNextContractNumber,
-  setContractCounterStart,
   importJSON,
   isValidDmy,
   normalizeDate,
@@ -39,7 +36,7 @@ import {
   deleteContract,
   saveModel,
   getModeleByCui,
-  saveContractV2,
+  saveContractV2Atomic,
   setContractStatusV2,
   upsertBeneficiar,
   listBeneficiari,
@@ -216,6 +213,7 @@ function App() {
   const [currentContractId, setCurrentContractId] = useState(
     stored?.currentContractId || null,
   );
+  const [currentContractNumber, setCurrentContractNumber] = useState(null);
   const [drafturi, setDrafturi] = useState([]);
   const [beneficiariV2, setBeneficiariV2] = useState([]);
   const reloadBeneficiariV2 = () => {
@@ -262,20 +260,8 @@ function App() {
     return unsub;
   }, [step]);
 
-  // Auto-completează numărul contractului la prima încărcare dacă lipsește
-  const didInitNrRef = useRef(false);
-  useEffect(() => {
-    if (didInitNrRef.current) return;
-    didInitNrRef.current = true;
-    if (!clientData.numarContract && !currentContractId) {
-      setClientData((prev) =>
-        prev.numarContract ? prev : { ...prev, numarContract: getNextContractNumber() },
-      );
-    }
-  }, [clientData.numarContract, currentContractId]);
-
   const handleSetStartNumber = async () => {
-    const next = peekNextContractNumber();
+    const next = clientData.numarContract || "";
     const raw = await prompt(
       `Introdu numărul de la care să continue numerotarea automată.\n` +
         `Următorul nr. ar fi: ${next}.\n` +
@@ -289,10 +275,8 @@ function App() {
       await alert("Număr invalid.", { variant: "danger" });
       return;
     }
-    const start = setContractCounterStart(v);
-    const n = getNextContractNumber();
-    setClientData((prev) => ({ ...prev, numarContract: n }));
-    await alert(`Numerotarea va continua de la ${start}.`, {
+    setClientData((prev) => ({ ...prev, numarContract: String(v) }));
+    await alert(`Numarul ${v} va fi verificat la salvare.`, {
       variant: "success",
     });
   };
@@ -324,23 +308,31 @@ function App() {
     let localOk = false;
     let cloudOk = false;
 
+    let savedCloud = null;
     try {
-      const id = await saveContract({
-        clientData,
-        anexe,
-        id: currentContractId,
-      });
-      setCurrentContractId(id);
-      localOk = true;
-    } catch (e) {
-      errs.push("Local: " + e.message);
-    }
-
-    try {
-      await salveazaContract({ silent: true });
+      savedCloud = await salveazaContract({ silent: true });
       cloudOk = true;
     } catch (e) {
       errs.push("Cloud: " + e.message);
+      if (e.code === "contract-number-exists") {
+        await alert(e.message, { variant: "warning" });
+        return;
+      }
+    }
+
+    if (cloudOk) {
+      try {
+        const id = await saveContract({
+          clientData: savedCloud.clientData,
+          anexe,
+          id: currentContractId,
+        });
+        setCurrentContractId(id);
+        setCurrentContractNumber(savedCloud.nr);
+        localOk = true;
+      } catch (e) {
+        errs.push("Local: " + e.message);
+      }
     }
 
     if (localOk && cloudOk) {
@@ -363,13 +355,13 @@ function App() {
 
     if (localOk || cloudOk) {
       reloadBeneficiariV2();
-      const n = getNextContractNumber();
-      const freshClient = { ...emptyClient(), numarContract: n };
+      const freshClient = emptyClient();
       const freshAnexe = [emptyAnexa()];
       savedSnapRef.current = JSON.stringify({ c: freshClient, a: freshAnexe });
       setClientData(freshClient);
       setAnexe(freshAnexe);
       setCurrentContractId(null);
+      setCurrentContractNumber(null);
       setStep("hub-flux");
     }
   };
@@ -429,6 +421,7 @@ function App() {
       setAnexe(loadedAnexe);
       const localRec = await getContractByNumar(nr);
       setCurrentContractId(localRec?.id ?? null);
+      setCurrentContractNumber(nr);
       setStep("client");
     } catch (e) {
       console.error(e);
@@ -447,6 +440,7 @@ function App() {
       if (Array.isArray(data.anexe))
         setAnexe(data.anexe.length ? data.anexe : [emptyAnexa()]);
       setCurrentContractId(null);
+      setCurrentContractNumber(null);
     } catch {
       await alert("Fișier invalid.", { variant: "danger" });
     }
@@ -458,10 +452,10 @@ function App() {
       !(await confirm("Începi un contract nou? Datele curente vor fi golite."))
     )
       return;
-    const n = getNextContractNumber();
-    setClientData({ ...emptyClient(), numarContract: n });
+    setClientData(emptyClient());
     setAnexe([emptyAnexa()]);
     setCurrentContractId(null);
+    setCurrentContractNumber(null);
     setStep("client");
   };
   const handleImportDocx = async (e) => {
@@ -479,6 +473,7 @@ function App() {
       }));
       setAnexe([emptyAnexa()]);
       setCurrentContractId(null);
+      setCurrentContractNumber(null);
       setStep("client");
       // Auto-trigger ANAF dacă CUI-ul importat e valid (firme, nu CNP) — suprascrie cu date oficiale.
       if (parsed.cui && validateCUI(parsed.cui)) {
@@ -684,8 +679,7 @@ function App() {
   };
 
   const generateContractNumber = () => {
-    const n = getNextContractNumber();
-    setClientData((prev) => ({ ...prev, numarContract: n }));
+    setClientData((prev) => ({ ...prev, numarContract: "" }));
   };
 
   const generateContractPdfBlob = async () => {
@@ -1198,15 +1192,18 @@ function App() {
   };
 
   const salveazaContract = async ({ silent = false } = {}) => {
-    const nr = (clientData.numarContract || "").trim();
-    if (!nr) {
-      const msg =
-        "Contractul nu are număr. Generează un număr înainte de salvare.";
-      if (silent) throw new Error(msg);
-      await alert(msg, { variant: "warning" });
-      return;
-    }
+    let nr = (clientData.numarContract || "").trim();
     try {
+      const saved = await saveContractV2Atomic({
+        clientData,
+        anexe,
+        existingNumber: currentContractNumber || (currentContractId ? nr : null),
+      });
+      nr = saved.nr;
+      const dataToSave = saved.clientData;
+      if (dataToSave.numarContract !== clientData.numarContract) {
+        setClientData(dataToSave);
+      }
       const keepIds = new Set(anexe.map((_, i) => `${nr}_A${i + 1}`));
       for (const col of ["evenimente", "incasari"]) {
         const snap = await getDocs(
@@ -1227,7 +1224,7 @@ function App() {
         await setDoc(doc(db, "evenimente", anexaId), {
           ...a.eventData,
           numarContract: nr,
-          cuiBeneficiar: clientData.cui,
+          cuiBeneficiar: dataToSave.cui,
           anexaIndex: i + 1,
           updatedAt: serverTimestamp(),
         });
@@ -1238,7 +1235,7 @@ function App() {
             ...a.budgetData,
             total,
             numarContract: nr,
-            cuiBeneficiar: clientData.cui,
+            cuiBeneficiar: dataToSave.cui,
             anexaIndex: i + 1,
             updatedAt: serverTimestamp(),
           },
@@ -1249,8 +1246,8 @@ function App() {
       // Dual-write — schema nouă (contracte/{nr} + anexe + beneficiari/{cui}).
       // Best-effort: dacă pică, NU întrerupe salvarea pe schema veche.
       try {
-        await saveContractV2({ clientData, anexe });
-        if (clientData.cui) await upsertBeneficiar(clientData);
+        await Promise.resolve();
+        if (dataToSave.cui) await upsertBeneficiar(dataToSave);
       } catch (e) {
         console.warn("Dual-write V2 a eșuat (schema veche e ok):", e);
       }
@@ -1259,6 +1256,7 @@ function App() {
         await alert("Datele au fost salvate cu succes în Firestore.", {
           variant: "success",
         });
+      return { nr, clientData: dataToSave };
     } catch (e) {
       console.error("Firestore:", e);
       if (silent) throw e;
@@ -2526,9 +2524,20 @@ function App() {
                   >
                     <div className="strip-cell">
                       <div className="cell-label">Contract</div>
-                      <div className="cell-value mono">
-                        {clientData.numarContract || "—"}
-                      </div>
+                      <input
+                        className="cell-value mono"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="automat la salvare"
+                        value={clientData.numarContract || ""}
+                        onChange={(e) =>
+                          setClientData((prev) => ({
+                            ...prev,
+                            numarContract: e.target.value.replace(/\D/g, ""),
+                          }))
+                        }
+                        aria-label="Numar contract"
+                      />
                     </div>
                     <div className="strip-cell wide">
                       <div className="cell-label">Valabilitate</div>
@@ -2557,7 +2566,7 @@ function App() {
                       className="strip-action"
                       onClick={generateContractNumber}
                     >
-                      Generează nr.
+                      Automat la salvare
                     </button>
                     <button
                       type="button"
