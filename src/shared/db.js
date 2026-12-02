@@ -391,11 +391,6 @@ export const saveContractV2Atomic = async ({ clientData, anexe, existingNumber =
   }
 
   const counterRef = doc(fdb, "config", "contractNumbering");
-  const existingContracts = await getDocs(collection(fdb, "contracte"));
-  const existingMax = existingContracts.docs.reduce((max, contractDoc) => {
-    const value = Number(contractDoc.data()?.numarContract || contractDoc.id);
-    return Number.isInteger(value) && value > max ? value : max;
-  }, 0);
 
   const now = new Date().toISOString();
   const total = (anexe || []).reduce((s, a) => s + sumBudget(a.budgetData), 0);
@@ -408,16 +403,35 @@ export const saveContractV2Atomic = async ({ clientData, anexe, existingNumber =
 
   const result = await runTransaction(fdb, async (transaction) => {
     const counterSnap = await transaction.get(counterRef);
+    const contractsSnap = await transaction.get(collection(fdb, "contracte"));
+    const activeNumbers = new Set(
+      contractsSnap.docs
+        .filter((contractDoc) => !contractDoc.data()?.deleted)
+        .map((contractDoc) => String(contractDoc.data()?.numarContract || contractDoc.id)),
+    );
+    const existingMax = [...activeNumbers].reduce((max, value) => {
+      const number = Number(value);
+      return Number.isInteger(number) && number > max ? number : max;
+    }, 0);
     const storedLast = Number(counterSnap.data()?.lastNumber || 0);
     const lastNumber = Number.isInteger(storedLast) && storedLast > 0
       ? Math.max(storedLast, existingMax)
       : existingMax;
-    const nr = requestedNr || String(lastNumber + 1);
+    const freeNumbers = Array.isArray(counterSnap.data()?.freeNumbers)
+      ? counterSnap.data().freeNumbers.map(String).filter((value) => /^\d+$/.test(value))
+      : [];
+    const reusableNr = freeNumbers
+      .map(Number)
+      .filter((number) => number > 0 && !activeNumbers.has(String(number)))
+      .sort((a, b) => a - b)[0];
+    let autoNr = reusableNr || lastNumber + 1;
+    while (activeNumbers.has(String(autoNr))) autoNr += 1;
+    const nr = requestedNr || String(autoNr);
     const contractRef = doc(fdb, "contracte", nr);
     const prevSnap = await transaction.get(contractRef);
     const prev = prevSnap.exists() ? prevSnap.data() : null;
     const isAllowedUpdate = prevSnap.exists() && String(existingNumber || "") === nr;
-    if (prevSnap.exists() && !isAllowedUpdate) {
+    if (prevSnap.exists() && !isAllowedUpdate && !prev?.deleted) {
       const error = new Error(`Exista deja un contract cu numarul ${nr}.`);
       error.code = "contract-number-exists";
       throw error;
@@ -441,7 +455,7 @@ export const saveContractV2Atomic = async ({ clientData, anexe, existingNumber =
       dataSemnare: prev?.dataSemnare || null,
       createdAt: prev?.createdAt || now,
       updatedAt: now,
-      deleted: prev?.deleted || false,
+      deleted: false,
       templateVersion: prev?.templateVersion || savedClientData?.templateVersion || null,
     });
 
@@ -466,8 +480,13 @@ export const saveContractV2Atomic = async ({ clientData, anexe, existingNumber =
     });
 
     const nextLast = Math.max(lastNumber, Number(nr));
-    if (!counterSnap.exists() || nextLast !== storedLast) {
-      transaction.set(counterRef, { lastNumber: nextLast, updatedAt: serverTimestamp() }, { merge: true });
+    const remainingFreeNumbers = freeNumbers.filter((value) => String(value) !== nr);
+    if (!counterSnap.exists() || nextLast !== storedLast || remainingFreeNumbers.length !== freeNumbers.length) {
+      transaction.set(counterRef, {
+        lastNumber: nextLast,
+        freeNumbers: remainingFreeNumbers,
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
     }
     return { nr, clientData: savedClientData };
   });
@@ -476,6 +495,23 @@ export const saveContractV2Atomic = async ({ clientData, anexe, existingNumber =
     try { await recomputeBeneficiarAggregates(cui); } catch (e) { console.warn("beneficiari agg:", e); }
   }
   return result;
+};
+
+export const releaseContractNumber = async (nr) => {
+  const value = String(nr || "").trim();
+  if (!/^\d+$/.test(value) || Number(value) < 1) return;
+  const counterRef = doc(fdb, "config", "contractNumbering");
+  await runTransaction(fdb, async (transaction) => {
+    const counterSnap = await transaction.get(counterRef);
+    const current = Array.isArray(counterSnap.data()?.freeNumbers)
+      ? counterSnap.data().freeNumbers.map(String)
+      : [];
+    if (current.includes(value)) return;
+    transaction.set(counterRef, {
+      freeNumbers: [...current, value].sort((a, b) => Number(a) - Number(b)),
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+  });
 };
 
 export const setContractFlowDateV2 = async (nr, field, value) => {

@@ -12,6 +12,7 @@ import {
   getStatusMapByNumar,
   setContractStatusByNumar,
   listModele,
+  releaseContractNumber,
 } from "../shared/db";
 import Contracte from "./Contracte";
 import Clienti from "./Clienti";
@@ -116,6 +117,7 @@ export default function Biblioteca({
       const anexeSnap = await getDocs(collection(db, "contracte", nr, "anexe"));
       await Promise.all(anexeSnap.docs.map((d) => deleteDoc(d.ref)));
       await deleteDoc(doc(db, "contracte", nr));
+      await releaseContractNumber(nr);
       for (const col of ["evenimente", "incasari"]) {
         const snap = await getDocs(
           query(collection(db, col), where("numarContract", "==", nr)),
