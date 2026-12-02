@@ -33,8 +33,6 @@ const Contract = ({ clientData, anyVideo = false, editMode = false, onClauzeChan
   return (
     <div
       className="document-page"
-      contentEditable={editMode}
-      suppressContentEditableWarning
       style={editMode ? { outline: "2px dashed #d4a72c" } : undefined}
     >
       <PageMarks />

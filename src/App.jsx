@@ -401,11 +401,19 @@ function App() {
         "createdAt",
         "total",
       ];
+      const contractTemplateVersion =
+        data.templateVersion ||
+        cd.templateVersion ||
+        (["trimis", "semnat", "finalizat"].includes(data.status) ? 1 : null);
       const loadedAnexe = ev.length
         ? ev.map((e) => {
             const i = inc.find((x) => x.anexaIndex === e.anexaIndex) || {};
             return {
-              eventData: { ...emptyEvent(), ...strip(e, META) },
+              eventData: {
+                ...emptyEvent(),
+                ...strip(e, META),
+                templateVersion: e.templateVersion || contractTemplateVersion,
+              },
               budgetData: { ...emptyBudget(), ...strip(i, META) },
             };
           })
@@ -413,10 +421,7 @@ function App() {
       setClientData({
         ...emptyClient(),
         ...strip(cd, ["updatedAt", "createdAt"]),
-        templateVersion:
-          data.templateVersion ||
-          cd.templateVersion ||
-          (["trimis", "semnat", "finalizat"].includes(data.status) ? 1 : null),
+        templateVersion: contractTemplateVersion,
       });
       setAnexe(loadedAnexe);
       const localRec = await getContractByNumar(nr);
@@ -1112,7 +1117,10 @@ function App() {
       );
       return;
     }
-    setAnexe((prev) => [...prev, emptyAnexa()]);
+    const nextAnexa = emptyAnexa();
+    nextAnexa.eventData.templateVersion = CURRENT_TEMPLATE_VERSION;
+    nextAnexa.eventData.clauzeCustom = {};
+    setAnexe((prev) => [...prev, nextAnexa]);
     setStep(`anexa-${anexe.length}`);
   };
   const duplicateAnexa = (idx) => {
@@ -1125,7 +1133,13 @@ function App() {
     setAnexe((prev) => [
       ...prev,
       {
-        eventData: { ...prev[idx].eventData },
+        eventData: {
+          ...prev[idx].eventData,
+          templateVersion: CURRENT_TEMPLATE_VERSION,
+          clauzeCustom: prev[idx].eventData?.clauzeCustom
+            ? structuredClone(prev[idx].eventData.clauzeCustom)
+            : {},
+        },
         budgetData: { ...prev[idx].budgetData },
       },
     ]);
@@ -1424,6 +1438,21 @@ function App() {
         scheduleAutoSave();
       }
     };
+    const setPreviewAnexaClauze = (idx, next) => {
+      const apply = (an, i) =>
+        i === idx
+          ? { ...an, eventData: { ...an.eventData, clauzeCustom: next } }
+          : an;
+      if (blankPreview) {
+        setBlankData((prev) => ({
+          ...prev,
+          anexe: (prev.anexe || []).map(apply),
+        }));
+      } else {
+        setAnexe((prev) => prev.map(apply));
+        scheduleAutoSave();
+      }
+    };
     const showContract =
       printSelection === "all" || printSelection === "contract";
     const sanitizeFilename = (s) =>
@@ -1579,7 +1608,9 @@ function App() {
         {showContract && (
           <Contract
             clientData={previewClient}
-            templateVersion={previewClient.templateVersion}
+            templateVersion={
+              a.eventData?.templateVersion || previewClient.templateVersion
+            }
             anyVideo={
               !!clientData.includeVideo ||
               previewAnexe.some((a) => a?.eventData?.includeVideo)
@@ -1599,7 +1630,9 @@ function App() {
               a.idx,
             )}
             clientData={previewClient}
-            templateVersion={previewClient.templateVersion}
+            templateVersion={
+              a.eventData?.templateVersion || previewClient.templateVersion
+            }
             eventData={{
               ...a.eventData,
               dataPredare: calcDataPredare(
@@ -1627,7 +1660,7 @@ function App() {
             budgetData={a.budgetData}
             calculeazaTotal={() => sumBudget(a.budgetData)}
             editMode={editMode}
-            onClauzeChange={setPreviewClauze}
+            onClauzeChange={(next) => setPreviewAnexaClauze(a.idx, next)}
             onDataChange={(iso) => setPreviewAnexaData(a.idx, iso)}
           />
         ))}
@@ -1749,14 +1782,24 @@ function App() {
         await alert("Draft inexistent.", { variant: "warning" });
         return;
       }
+      const draftTemplateVersion =
+        rec.templateVersion || rec.clientData?.templateVersion || null;
       setClientData({
         ...emptyClient(),
         ...(rec.clientData || {}),
-        templateVersion: rec.templateVersion || rec.clientData?.templateVersion || null,
+        templateVersion: draftTemplateVersion,
       });
       setAnexe(
         Array.isArray(rec.anexe) && rec.anexe.length
-          ? rec.anexe
+          ? rec.anexe.map((a) => ({
+              ...a,
+              eventData: {
+                ...emptyEvent(),
+                ...(a.eventData || {}),
+                templateVersion:
+                  a.eventData?.templateVersion || draftTemplateVersion,
+              },
+            }))
           : [emptyAnexa()],
       );
       setCurrentContractId(rec.id);
@@ -2280,7 +2323,7 @@ function App() {
         {isCont && <ContSetari />}
 
         {/* Content */}
-        {!isDashboard && !isRapoarte && !isHub && !isCont && (
+        {!isDashboard && !isRapoarte && !isHub && !isCont && !isUpdates && (
           <div className={`content ${isSaved ? "single" : ""}`}>
             {/* Flux tabs (sticky) */}
             {!isSaved &&

@@ -155,3 +155,17 @@
 - Clauza privind prevalența Anexei a fost mutată după condițiile de plată.
 - Ea apare întotdeauna ca ultim punct contractual, imediat înainte de „Defalcare cheltuieli”.
 - Modificarea este inclusă în versiunea de template `7`; documentele emise anterior rămân neschimbate.
+
+## [02 Decembrie 2026] Remediere eroare la editarea inline a Anexei și Contractului
+
+### 22. Stabilitate editare inline în previzualizare
+- A fost eliminat `contentEditable` de pe containerul React al paginii în `Anexa.jsx` și `Contract.jsx`, prevenind desincronizarea DOM-ului la re-randare și erorile de tip `NotFoundError` prinse de ErrorBoundary.
+- Modalele `ClauzaModal` și `ConfirmModal` din `clauzeUtils.jsx` sunt randate prin `createPortal(..., document.body)`, izolate complet de arborele DOM al documentului.
+
+### 23. Versiune de template și clauze personalizate per anexă
+- Anexele noi adăugate sau duplicate pe un contract existent primesc automat `CURRENT_TEMPLATE_VERSION` (`7`) și `clauzeCustom: {}` proprii, fiind randate identic cu anexele create pe un contract nou.
+- Anexele și contractele deja emise își păstrează neschimbată versiunea istorică (`templateVersion` moștenit la încărcare din contract dacă lipsește) și fallback-ul la `clientData.clauzeCustom.anexa`.
+
+### 24. Remediere afișare pagină Noutăți și actualizare notificări
+- A fost exclus `isUpdates` din randarea blocului principal de formular (`App.jsx`), eliminând antetul și sumarul contractului care rămâneau afișate sub pagina Noutăți.
+- Au fost adăugate în `APP_UPDATES` (`src/shared/appUpdates.js`) intrările pentru actualizările din `2 decembrie 2026`, activând badge-ul de notificări necitite în sidebar.

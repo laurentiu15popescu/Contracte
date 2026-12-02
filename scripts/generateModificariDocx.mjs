@@ -373,6 +373,48 @@ const generateDocx = async () => {
             text: "• Clauza privind prevalența Anexei a fost mutată după condițiile de plată și apare întotdeauna ca ultim punct contractual, imediat înainte de Defalcare cheltuieli. Modificarea este inclusă în versiunea de template 7.",
             bullet: { level: 0 },
           }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "22. Stabilitate editare inline în previzualizare:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• A fost eliminat contentEditable de pe containerul React al paginii în Anexa.jsx și Contract.jsx, prevenind desincronizarea DOM-ului la re-randare și erorile prinse de ErrorBoundary.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Modalele de editare și confirmare a clauzelor (ClauzaModal, ConfirmModal) sunt randate prin createPortal(..., document.body), izolate complet de arborele documentului.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "23. Versiune de template și clauze personalizate per anexă:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• Anexele noi adăugate sau duplicate pe un contract existent primesc automat versiunea curentă de template (7) și clauzeCustom proprii, fiind identice cu cele de pe un contract nou.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Anexele și contractele deja emise își păstrează neschimbată versiunea istorică și clauzele personalizate existente.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "24. Remediere pagină Noutăți și notificări:", bold: true }),
+            ],
+            spacing: { before: 100, after: 50 },
+          }),
+          new Paragraph({
+            text: "• A fost exclus tabul Noutăți din randarea blocului de formular în App.jsx, astfel încât pagina de noutăți să nu mai afișeze sub ea antetul și sumarul contractului curent.",
+            bullet: { level: 0 },
+          }),
+          new Paragraph({
+            text: "• Au fost adăugate intrările din 2 decembrie 2026 în APP_UPDATES pentru afișarea notificărilor necitite în sidebar.",
+            bullet: { level: 0 },
+          }),
         ],
       },
     ],

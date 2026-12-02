@@ -26,7 +26,7 @@ const Anexa = ({
     })();
   const nrContract = clientData.numarContract || "......";
 
-  const custom = clientData.clauzeCustom?.anexa || {};
+  const custom = eventData?.clauzeCustom ?? clientData.clauzeCustom?.anexa ?? {};
   const { anexa: anexaTemplate } = getTemplateSections(templateVersion);
   const { sectiuniFinale, idMap } = aplicaOverrides(anexaTemplate, custom);
   const moneda = budgetData?.moneda === "EUR" ? "EUR" : "LEI";
@@ -59,14 +59,12 @@ const Anexa = ({
 
   const setCustom = (next) => {
     if (!onClauzeChange) return;
-    onClauzeChange({ ...(clientData.clauzeCustom || {}), anexa: next });
+    onClauzeChange(next);
   };
 
   return (
     <div
       className="document-page page-break"
-      contentEditable={editMode}
-      suppressContentEditableWarning
       style={editMode ? { outline: "2px dashed #d4a72c" } : undefined}
     >
       <PageMarks />

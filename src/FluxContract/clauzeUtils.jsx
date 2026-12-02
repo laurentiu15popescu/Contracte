@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /* Aplică override-uri peste un array de secțiuni → returnează lista finală
    și un index id→număr ("3.4"). */
@@ -129,8 +130,8 @@ export function ClauzaModal({ titlu, initial = "", onSave, onClose, idMap = {}, 
   };
   const btnPrimary = { ...btn, background: "#d4a72c", color: "#fff", fontWeight: 600 };
 
-  return (
-    <div className="no-print" contentEditable={false} style={overlay} onClick={onClose}>
+  return createPortal(
+    <div className="no-print" style={overlay} onClick={onClose}>
       <div style={box} onClick={(e) => e.stopPropagation()}>
         <h3 style={h}>{titlu}</h3>
         <textarea
@@ -163,7 +164,8 @@ export function ClauzaModal({ titlu, initial = "", onSave, onClose, idMap = {}, 
           <button style={btnPrimary} onClick={() => onSave(val)}>Salvează</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -180,8 +182,8 @@ function ConfirmModal({ mesaj, onYes, onClose }) {
   const row = { display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 };
   const btn = { padding: "6px 14px", border: "1px solid #d4a72c", borderRadius: 4, background: "#fff", cursor: "pointer" };
   const btnPrimary = { ...btn, background: "#d4a72c", color: "#fff", fontWeight: 600 };
-  return (
-    <div className="no-print" contentEditable={false} style={overlay} onClick={onClose}>
+  return createPortal(
+    <div className="no-print" style={overlay} onClick={onClose}>
       <div style={box} onClick={(e) => e.stopPropagation()}>
         <div style={{ fontSize: 14 }}>{mesaj}</div>
         <div style={row}>
@@ -189,7 +191,8 @@ function ConfirmModal({ mesaj, onYes, onClose }) {
           <button style={btnPrimary} onClick={onYes}>Da</button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
